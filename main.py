@@ -1,39 +1,28 @@
-from nicegui import ui
+import os
+from dotenv import load_dotenv
+from nicegui import app, ui
+from pages.login import LoginPage
 
-def log_in() -> None:
-    username_value = username.value.strip()
-    password_value = password.value
+@ui.page('/login')
+def login_page():
+    LoginPage()
 
-    if not username_value or not password_value:
-        ui.notify('Enter your username and password.', type='warning')
+@ui.page('/')
+def home_page():
+    username = app.storage.user.get('username')
+
+    if not username:
+        ui.navigate.to('/login')
         return
 
-    ui.notify(f'Login submitted for {username_value}.')
+    ui.label(f'User: {username}')
+    ui.button('Log Out', on_click=log_out)
 
-def create_account() -> None:
-    ui.notify('Account created')
 
-with ui.column():
-    ui.label('SoloTranspo (Title)').classes('text-4xl')
+def log_out():
+    app.storage.user.clear()
+    ui.navigate.to('/login')
 
-    with ui.column(align_items="center"):
-        ui.label('Log In').classes('text-2xl font-bold')
-
-        username = ui.input(
-                    label='Username',
-                    placeholder='Type your username',
-                    autocomplete=["username"],
-                ).props('outlined')
-
-        password = ui.input(
-                    label='Password',
-                    placeholder='Type your password',
-                    password=True,
-                    password_toggle_button=True,
-                    autocomplete=["current-password"],
-                ).props('outlined')
-
-        ui.button('Log In', on_click=log_in)
-        ui.button('Create Account', on_click=create_account)
-
-ui.run(title="CECS448")
+if __name__ in ["__main__", "__mp_main__"]:
+    load_dotenv()
+    ui.run(title='SoloTranspo', storage_secret=os.getenv('STO_SECRET'))
