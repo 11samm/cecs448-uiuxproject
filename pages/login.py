@@ -26,10 +26,10 @@ class LoginPage:
         ui.notify('Account created')
 
     def create_content(self) -> None:
-        ui.add_head_html(login_page_style)
+        ui.add_css(login_page_style)
 
-        with ui.column(align_items="center").classes('login-page'):
-            with ui.card(align_items="center").classes('header-card shadow-xl/50'):
+        with ui.column().classes('login-page'):
+            with ui.card(align_items="center").classes('header-card !rounded-xl !bg-slate-500 shadow-xl/50'):
                 ui.label('SoloTranspo').classes('text-4xl')
 
             with ui.card(align_items="center").classes('login-card'):
