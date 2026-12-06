@@ -1,12 +1,13 @@
 global_style = '''
 .header-card {
-    min-height: 100px;
+    # min-height: 100px;
     display: flex;
     justify-content: center; 
     align-items: center; 
     box-sizing: border-box;
     border: 3px solid grey;
-    padding: 20px;
+    padding: 5px 10px 5px 10px;
+    gap: 5px;
 }
 '''
 
@@ -44,6 +45,12 @@ plan_trip_page_style = '''
     align-items: stretch; 
     gap: 20px; 
     margin: 16px auto;
+}
+
+.trip-field {
+    background: white;
+    border-radius: 6px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
 }
 '''
 

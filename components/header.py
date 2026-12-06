@@ -14,7 +14,7 @@ def create_header(page_name: str):
 
         # App name and navigation/process hierarchy
         with ui.column().classes('shrink-0 items-center header-card !rounded-xl !bg-slate-500 shadow-xl/50'):
-            ui.label('SoloTranspo').classes('text-4xl font-bold')
+            ui.label('SoloTranspo').classes('text-2xl font-bold')
 
             # Main navigation
             with ui.row().classes('items-center justify-center gap-4 w-full'):
