@@ -108,6 +108,9 @@ class PlanTripPage:
                             .props('outline rounded dense no-caps') \
                             .classes('rounded-full whitespace-nowrap !bg-white')
 
+                    # Saved places list
+                    # TODO: Let user "save" places
+                    # TODO: Populate with recently chosen destinations
                     with ui.column().classes('w-full gap-1'):
                         ui.label('Saved/Recent Places').classes('text-xs font-bold')
 
@@ -163,6 +166,7 @@ class PlanTripPage:
         ui.notify('Looking up your location…')
 
     def search_rides(self):
+        # TODO: Add full validation
         if not self.current_location.value or not self.destination.value:
             ui.notify('Choose a starting point and destination.', type='warning')
             return
@@ -173,6 +177,10 @@ class PlanTripPage:
 
         self.results.clear()
 
+        # TODO: Use dialog popup instead of label at bottom of page
+        # TODO: Add "Alternative" and "None" options
+        # TODO: Add styling to adhere to prototype
+        # TODO: Add "Ride Reserved" confirmation
         with self.results:
             ui.label('Available Rides').classes('text-xl font-bold')
 
