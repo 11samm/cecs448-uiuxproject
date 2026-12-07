@@ -2,7 +2,7 @@ import os
 from dotenv import load_dotenv
 from nicegui import app, ui
 from styles import global_style
-from pages import login, plan_trip, help
+from pages import login, plan_trip, my_trip, help
 
 @ui.page('/login')
 def login_page():
@@ -18,7 +18,7 @@ def plan_trip_page():
 
 @ui.page('/my-trip')
 def my_trip_page():
-    pass
+    my_trip.MyTripPage()
 
 @ui.page('/')
 def home_page():
@@ -33,5 +33,15 @@ def home_page():
 
 if __name__ in ["__main__", "__mp_main__"]:
     load_dotenv()
-    ui.run(title='SoloTranspo', storage_secret=os.getenv('STO_SECRET'))
+    if not os.getenv('STO_SECRET'):
+        raise SystemExit('STO_SECRET is not set. Add it to a .env file or the environment (see README).')
+
+    # Added before ui.run so the shared CSS also applies when reload is off (ui.run blocks then)
     ui.add_css(global_style, shared=True)
+    ui.run(
+        title='SoloTranspo',
+        storage_secret=os.getenv('STO_SECRET'),
+        host=os.getenv('HOST', '0.0.0.0'),
+        port=int(os.getenv('PORT', '8080')),
+        reload=os.getenv('STO_RELOAD', 'true').lower() == 'true',
+    )
