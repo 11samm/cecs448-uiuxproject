@@ -318,6 +318,7 @@ class PlanTripPage:
         ts.save_reservation(reservation)
         app.storage.user['trip_notice'] = None
         dialog.close()
+        ui.notify('Ride reserved', type='positive')  # before clear(): the dialog lives inside self.results
 
         self.results.clear()
         with self.results:
@@ -331,4 +332,3 @@ class PlanTripPage:
                 )
                 ui.label(ts.wheelchair_space_text(reservation))
                 ui.button('Go to My Trip', on_click=lambda: ui.navigate.to('/my-trip'))
-        ui.notify('Ride reserved', type='positive')

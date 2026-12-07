@@ -8,11 +8,15 @@ change stops, rides, delays, and support responses shown in the app.
 # ---------------------------------------------------------------------------
 # Stops
 # ---------------------------------------------------------------------------
-# Each stop has a boarding bay and plain-text accessible directions to it.
+# Each stop has a boarding bay, map coordinates on the CSULB campus, and
+# plain-text accessible directions to it. Coordinates come from OpenStreetMap
+# where a matching building or stop exists; the Hillside stops are prototype
+# names placed approximately along the real Hillside Drive.
 # "{bay}" in the directions is replaced with the bay of the reserved shuttle.
 STOPS = {
     'Library': {
         'bay': 'Bay A',
+        'lat': 33.778001, 'lng': -118.115234,  # Real stop: "West Campus & Library" (OpenStreetMap)
         'directions': (
             'Leave the Library through the accessible north entrance (automatic doors). '
             'Follow the level concrete path 40 m east to the shuttle shelter. '
@@ -21,6 +25,7 @@ STOPS = {
     },
     'Hillside Village': {
         'bay': 'Bay A',
+        'lat': 33.776, 'lng': -118.1093,  # Approximate: on Hillside Drive
         'directions': (
             'From the Hillside Village lobby, take the ramp on the left side of the main steps '
             'down to Hillside Drive. Turn right and continue 60 m on the sidewalk to {bay}, '
@@ -29,6 +34,7 @@ STOPS = {
     },
     'Hillside Commons': {
         'bay': 'Bay A',
+        'lat': 33.77735, 'lng': -118.11088,  # Approximate: on Hillside Drive
         'directions': (
             'Exit Hillside Commons through the east doors. Use the curb cut at the crosswalk, '
             'then follow the paved path 30 m to {bay} under the covered shelter.'
@@ -36,6 +42,7 @@ STOPS = {
     },
     'Hillside Dining Hall': {
         'bay': 'Bay A',
+        'lat': 33.779, 'lng': -118.1109,  # Approximate: on Hillside Drive
         'directions': (
             'Leave the Dining Hall through the main entrance (power-assisted door). '
             'Follow the level walkway 25 m south to {bay}, beside the accessible seating area.'
@@ -43,6 +50,7 @@ STOPS = {
     },
     'Engineering 3': {
         'bay': 'Bay A',
+        'lat': 33.783666, 'lng': -118.111093,  # Engineering 3 building (OpenStreetMap)
         'directions': (
             'Take the elevator to the ground floor and exit through the west doors. '
             'Follow the covered walkway 30 m to {bay}. The walkway has no steps.'
@@ -50,6 +58,7 @@ STOPS = {
     },
     'Student Union': {
         'bay': 'Bay A',
+        'lat': 33.781278, 'lng': -118.113499,  # University Student Union (OpenStreetMap)
         'directions': (
             'Exit the Student Union through the accessible south entrance. '
             'Follow the ramp down to the plaza and continue 50 m to {bay}.'
@@ -57,6 +66,7 @@ STOPS = {
     },
     'The Outpost Grill': {
         'bay': 'Bay A',
+        'lat': 33.782353, 'lng': -118.110399,  # Outpost building (OpenStreetMap)
         'directions': (
             'From the Outpost Grill patio, use the curb cut at the crosswalk and follow the '
             'accessible path 50 m north to {bay} on Beach Drive.'

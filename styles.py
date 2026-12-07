@@ -41,7 +41,7 @@ textarea:focus-visible,
     text-decoration: underline;
 }
 
-/* Simulated route preview */
+/* CSULB route preview (map card) */
 .route-preview {
     background: #f3f4f6;
     border-radius: 8px;
@@ -52,25 +52,6 @@ textarea:focus-visible,
     color: #374151;
     padding: 24px 8px;
     text-align: center;
-}
-
-.route-stop {
-    min-width: 110px;
-}
-
-.route-dot {
-    width: 22px;
-    height: 22px;
-    border-radius: 9999px;
-    border: 3px solid #111827;
-}
-
-.route-dot-start { background: #ffffff; }
-.route-dot-end { background: #111827; }
-
-.route-line {
-    height: 0;
-    border-top: 4px dashed #111827;
 }
 
 /* Text status boxes (state is always stated in words, not only by color) */

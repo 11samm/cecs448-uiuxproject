@@ -72,8 +72,8 @@ On macOS/Linux the steps are the same, using `source .venv/bin/activate` and `cp
 
 All fictional data is in **`data/mock_data.py`**, with comments:
 
-- `STOPS`: campus stops, their boarding bay, and the plain-text accessible
-  pickup directions
+- `STOPS`: campus stops, their boarding bay, map coordinates, and the
+  plain-text accessible pickup directions
 - `RIDES_BY_DESTINATION`: which destinations return available rides, an
   alternative time, or no rides, and each shuttle's timing and wheelchair space
 - `DELAY`, `REPLACEMENT_SHUTTLE`, `BOARDING`: the simulated disruption,
@@ -97,7 +97,7 @@ Log Out clears that session.
 | `pages/help.py` | Request Assistance form with simulated results |
 | `components/header.py` | Shared header and navigation |
 | `components/accessibility_needs_dialog.py` | Accessibility needs checklist |
-| `components/route_preview.py` | Simulated route preview diagram |
+| `components/route_preview.py` | CSULB map (OpenStreetMap) with stop markers and a simulated route line |
 | `trip_state.py` | Session storage, ride search, validation, time formatting |
 | `data/mock_data.py` | All fictional data |
 | `styles.py` | Shared CSS (focus outline, status boxes, route preview) |
@@ -129,8 +129,8 @@ Remove the Wheelchair chip and search again to make it selectable.
    add others).
 4. Click **Use My Location** (sets pickup to The Outpost Grill, simulated) or
    pick a **Pickup Location**.
-5. Click the **Library** chip under Campus Stops. The route preview shows the
-   two stops.
+5. Click the **Library** chip under Campus Stops. The CSULB map marks the
+   pickup and drop-off and draws a dashed route line.
 6. Click **Confirm Trip**. Available Rides lists STO-12 (reservable) and STO-07
    (not reservable for a wheelchair).
 7. Click **Select Ride** on STO-12, review the details, and click
@@ -186,8 +186,15 @@ Start with an active reservation (steps 1-8 above), on **My Trip**.
 
 - In-ride tracking, drop-off, and post-trip feedback are outside these two
   demo flows. The My Trip stage list marks them "not in this demo".
-- The route preview and pickup directions are simulated and not
-  geographically accurate.
+- The route preview is a real CSULB map (OpenStreetMap tiles through NiceGUI's
+  built-in Leaflet map, no API key). Library, Student Union, Engineering 3,
+  and the Outpost use OpenStreetMap locations; the three Hillside stops are
+  prototype names placed approximately on Hillside Drive. The dashed line is
+  a straight simulated route, not real shuttle routing, and the pickup
+  directions are fictional. A text summary is always shown beside the map.
+- The map needs internet access to load tiles. OpenStreetMap's tile servers
+  are fine for a class demo but are not meant for heavy traffic; attribution
+  is shown on the map as required.
 - Assignment 4 asks which Assignment 2 use case is omitted when two are
   implemented. **Team: confirm this from Assignment 2 and fill it in here.**
 - Deployment URL and deployed testing results: **to be added by the team
