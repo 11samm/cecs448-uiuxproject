@@ -72,6 +72,8 @@ On macOS/Linux the steps are the same, using `source .venv/bin/activate` and `cp
 
 All fictional data is in **`data/mock_data.py`**, with comments:
 
+- `SERVICE_START`, `SERVICE_END`, `ARRIVE_BY_STEP_MINUTES`,
+  `ARRIVE_BY_MIN_NOTICE_MINUTES`: the Arrive By choices
 - `STOPS`: campus stops, their boarding bay, map coordinates, and the
   plain-text accessible pickup directions
 - `RIDES_BY_DESTINATION`: which destinations return available rides, an
@@ -124,6 +126,7 @@ Log Out clears that session.
 | `components/accessibility_needs_dialog.py` | Accessibility needs checklist |
 | `components/route_preview.py` | CSULB map with stop markers and the road route (SVG overlay) |
 | `components/map_projection.py` | Shared lat/lng-to-map projection |
+| `components/fields.py` | Custom calendar field and shared dropdown settings |
 | `static/campus_map.svg` | Generated campus base map |
 | `trip_state.py` | Session storage, ride search, validation, time formatting |
 | `data/mock_data.py` | All fictional data |
@@ -144,6 +147,10 @@ such as `hero`, `card-title`, `eyebrow`, `facts`, `status-box-*`, and `pill-*`.
   it shows the shuttle number, pickup time, and trip stage.
 - Status is always written in words ("Status: ..."); the color tint only
   supports the text.
+- Dropdowns and the trip date use custom glass popups instead of the browser's
+  or phone's built-in pickers (`components/fields.py`). Every dropdown uses
+  `SELECT_PROPS`; the chosen option shows a check mark. The calendar disables
+  past days, rings today, and opens with a click, Enter, Space, or Alt+Down.
 - Keyboard focus shows a 2px cobalt outline plus a soft ring. The reference's
   ring alone was too faint on glass, so this is a deliberate change.
 - Icons are NiceGUI's built-in Material Symbols Rounded (no download). Inter
@@ -174,14 +181,17 @@ to make it selectable.
 ### Use Case 1: Plan, reserve, and board (routine)
 
 1. On the Log In page click **Continue as guest**.
-2. On Plan Trip, keep or set **Trip date** (today or later) and enter an
-   **Arrive by** time, for example 10:00 AM.
+2. On Plan Trip, keep or set **Trip date** (today or later) and choose an
+   **Arrive by** time from the list. Times are in 30-minute steps within the
+   fictional service hours (6:00 AM to 11:30 PM). For today, the list starts
+   at the first step at least 30 minutes from now; late at night no times are
+   left, so pick tomorrow's date.
 3. Click **Add accessibility need**, check **Wheelchair**, and click **Done**.
-4. Click **Use my location** (sets pickup to The Outpost Grill, simulated) or
-   pick a **Pickup location**.
-5. Under **Destination**, click **Library** (one choice per trip; click it
-   again to clear it). The CSULB map marks the pickup and drop-off and draws
-   the shuttle route along campus roads.
+4. Under **Route**, choose a **Pickup** stop, or click **Use my location**
+   (sets pickup to The Outpost Grill, simulated).
+5. Choose **Library** in the **Destination** dropdown next to it. The CSULB
+   map marks the pickup and drop-off and draws the shuttle route along campus
+   roads.
 6. Click **Confirm trip**. Available Rides lists STO-12 (reservable) and STO-07
    (not reservable for a wheelchair).
 7. Click **Select ride** on STO-12, review the details, and click

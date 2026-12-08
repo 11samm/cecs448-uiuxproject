@@ -3,6 +3,7 @@ from styles import plan_trip_page_style
 from components.header import create_header
 from components.accessibility_needs_dialog import AccessibilityNeedsDialog
 from components.route_preview import route_preview
+from components.fields import SELECT_PROPS, DateField
 from data import mock_data
 import trip_state as ts
 
@@ -37,15 +38,18 @@ class PlanTripPage:
 
                 # Trip date/Arrival Time
                 with ui.row().classes('w-full gap-3 no-wrap'):
-                    self.trip_date = ui.input(label='Trip date') \
-                        .bind_value(self.form, 'date') \
-                        .props('outlined dense stack-label type=date') \
-                        .classes('flex-1')
+                    with ui.element('div').classes('flex-1'):
+                        self.trip_date = DateField('Trip date', self.form, 'date', on_change=self.date_changed)
 
-                    self.arrival_time = ui.input(label='Arrive by') \
-                        .bind_value(self.form, 'arrive_by') \
-                        .props('outlined dense stack-label type=time') \
+                    # 30-minute steps; for today the list starts shortly after the current time
+                    self.arrival_time = ui.select(
+                        options=ts.arrive_by_options(self.form.get('date')),
+                        label='Arrive by',
+                    ) \
+                        .props(SELECT_PROPS) \
                         .classes('flex-1')
+                    self.refresh_arrival_options()
+                    self.arrival_time.bind_value(self.form, 'arrive_by')
 
                 # Accessibility Needs
                 with ui.column().classes('w-full gap-2'):
@@ -61,42 +65,32 @@ class PlanTripPage:
 
                 ui.element('div').classes('divider')
 
-                # Current Location (pickup stop)
-                with ui.column().classes('w-full gap-2'):
-                    ui.label('Pickup').classes('eyebrow')
-                    with ui.row().classes('w-full gap-2 items-center'):
+                # Pickup and destination: two dropdowns side by side (stacked on phones)
+                ui.label('Route').classes('eyebrow')
+                with ui.element('div').classes('w-full grid grid-cols-1 sm:grid-cols-2 gap-3'):
+                    with ui.column().classes('gap-1'):
                         self.current_location = ui.select(
                             options=self.STOPS,
-                            label='Pickup location',
-                            with_input=True,
+                            label='Pickup',
                             on_change=self.route_changed,
                         ) \
                         .bind_value(self.form, 'pickup') \
-                        .props('outlined dense hide-dropdown-icon') \
-                        .classes('flex-1 min-w-[200px]')
-
+                        .props(SELECT_PROPS + ' clearable') \
+                        .classes('w-full')
                         ui.button(
                             text='Use my location',
                             icon='sym_r_my_location',
                             on_click=self.use_my_location
-                        ).props('outline').classes('whitespace-nowrap')
+                        ).props('flat dense no-caps').classes('self-start text-primary use-location')
 
-                        ui.button(
-                            icon='sym_r_close',
-                            on_click=lambda: self.current_location.set_value(None)
-                        ) \
-                        .props('outline round dense aria-label="Clear pickup location"') \
-                        .tooltip('Clear pickup location')
-
-                # Destination
-                with ui.column().classes('w-full gap-2'):
-                    # One control: the campus stops as a single-choice chip group (there are only a few,
-                    # so showing them all beats a search field plus a separate quick-pick list)
-                    ui.label('Destination').classes('eyebrow').props('id=destination-label')
-                    self.places_chips = ui.element('div').classes('chip-row') \
-                        .props('role=radiogroup aria-labelledby=destination-label')
-                    self.destination_error = ui.label('').classes('small text-negative')
-                    self.render_stop_chips()
+                    self.destination = ui.select(
+                        options=self.STOPS,
+                        label='Destination',
+                        on_change=self.route_changed,
+                    ) \
+                    .bind_value(self.form, 'destination') \
+                    .props(SELECT_PROPS + ' clearable') \
+                    .classes('w-full')
 
                 # Validation summary (stays on the page, announced to screen readers)
                 self.error_summary = ui.label('').classes('w-full small font-semibold text-negative') \
@@ -137,33 +131,24 @@ class PlanTripPage:
         self.route_card.clear()
         with self.route_card:
             route_preview(self.form.get('pickup'), self.form.get('destination'))
-        self.render_stop_chips()
 
     def route_changed(self, _=None):
         self.render_route_preview()
 
-    def render_stop_chips(self):
-        if not hasattr(self, 'places_chips'):
-            return
-        self.places_chips.clear()
-        pickup = self.form.get('pickup')
-        with self.places_chips:
-            for stop in self.STOPS:
-                chosen = stop == self.form.get('destination')
-                text = f'{stop} (pickup)' if stop == pickup else stop
-                chip = ui.chip(
-                    text=text,
-                    icon='sym_r_check' if chosen else None,
-                    on_click=lambda _, stop=stop: self.set_destination(stop)
-                ).props(f'role=radio aria-checked={"true" if chosen else "false"}')
-                if chosen:
-                    chip.classes('chip-selected')
+    def refresh_arrival_options(self):
+        """Rebuild the Arrive By list for the chosen date; drop a time that is no longer offered."""
+        options = ts.arrive_by_options(self.form.get('date'))
+        if self.form.get('arrive_by') not in options:
+            self.form['arrive_by'] = None
+        self.arrival_time.set_options(options, value=self.form.get('arrive_by'))
+        if options:
+            self.arrival_time.props(remove='disable hint').props('label="Arrive by"')
+        else:
+            self.arrival_time.props('disable hint="No more times today. Choose a later date."')
 
-    def set_destination(self, stop):
-        # Clicking the chosen stop again clears it
-        self.form['destination'] = None if self.form.get('destination') == stop else stop
-        self.destination_error.set_text('')
-        self.render_route_preview()
+    def date_changed(self, _=None):
+        if hasattr(self, 'arrival_time'):  # on_change can fire while the page is still being built
+            self.refresh_arrival_options()
 
     def render_needs_chips(self):
         self.needs_chips.clear()
@@ -199,13 +184,13 @@ class PlanTripPage:
             'date': self.trip_date,
             'arrive_by': self.arrival_time,
             'pickup': self.current_location,
+            'destination': self.destination,
         }
         for key, element in fields.items():
             if key in errors:
                 element.props(f'error error-message="{errors[key]}"')
             else:
                 element.props(remove='error error-message')
-        self.destination_error.set_text(errors.get('destination', ''))
 
         if errors:
             self.error_summary.set_text(

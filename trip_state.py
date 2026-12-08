@@ -43,6 +43,27 @@ def format_time(hhmm: str) -> str:
     return f'{hours % 12 or 12}:{minutes:02d} {suffix}'
 
 
+def arrive_by_options(trip_date: str | None, now: datetime | None = None) -> dict:
+    """Arrive By choices {'HH:MM': '9:30 AM'} in 30-minute steps.
+
+    Future dates get the whole service day. Today starts at the first step that is
+    at least ARRIVE_BY_MIN_NOTICE_MINUTES from now, so the list moves up as the day goes on.
+    """
+    step = mock_data.ARRIVE_BY_STEP_MINUTES
+    start, end = to_minutes(mock_data.SERVICE_START), to_minutes(mock_data.SERVICE_END)
+    now = now or datetime.now()
+    try:
+        day = date.fromisoformat(trip_date) if trip_date else now.date()
+    except ValueError:
+        day = now.date()
+    if day < now.date():
+        return {}
+    if day == now.date():
+        earliest = now.hour * 60 + now.minute + mock_data.ARRIVE_BY_MIN_NOTICE_MINUTES
+        start = max(start, -(-earliest // step) * step)  # round up to the next step
+    return {from_minutes(m): format_time(from_minutes(m)) for m in range(start, end + 1, step)}
+
+
 def format_date(iso: str) -> str:
     d = date.fromisoformat(iso)
     return f'{d.strftime("%a, %b")} {d.day}, {d.year}'
@@ -186,12 +207,9 @@ def validate_form(form: dict) -> dict:
         except ValueError:
             errors['date'] = 'Enter a valid date (YYYY-MM-DD).'
     if not form.get('arrive_by'):
-        errors['arrive_by'] = 'Enter the time you need to arrive by.'
-    else:
-        try:
-            datetime.strptime(form['arrive_by'][:5], '%H:%M')
-        except ValueError:
-            errors['arrive_by'] = 'Enter a valid time (for example 09:30 AM).'
+        errors['arrive_by'] = 'Choose the time you need to arrive by.'
+    elif 'date' not in errors and form['arrive_by'] not in arrive_by_options(form.get('date')):
+        errors['arrive_by'] = 'That time is no longer available. Choose a later time.'
     if not form.get('pickup'):
         errors['pickup'] = 'Choose your pickup location.'
     elif form['pickup'] not in mock_data.STOPS:

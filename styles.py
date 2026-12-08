@@ -49,7 +49,8 @@ global_style = '''
     radial-gradient(50% 50% at 100% 100%, #e7dcfb 0%, rgba(231,220,251,0) 70%),
     radial-gradient(40% 40% at 85% 10%, #dfe3ff 0%, rgba(223,227,255,0) 70%),
     linear-gradient(160deg, #e3f0fc 0%, #ebeafc 55%, #f3ebfa 100%);
-  --grad-hero: linear-gradient(105deg, #c9c6fb 0%, #d7e8ea 32%, #e6f5d9 52%, #eef4ff 78%, #e3e6ff 100%);
+  /* Hero banner: the reference's pastel stops, mixed about halfway toward white for a lighter wash */
+  --grad-hero: linear-gradient(105deg, #e6e4fd 0%, #ecf4f5 32%, #f3faed 52%, #f7f9ff 78%, #f1f3ff 100%);
   --grad-primary: linear-gradient(180deg, #4874f3 0%, #3563e9 100%);
   --grad-violet: linear-gradient(135deg, #c3b4fb 0%, #8b6cf0 100%);
 
@@ -267,6 +268,79 @@ body .q-field, body .q-btn, body .q-chip, body .q-item, body .q-radio, body .q-c
 .q-field--error .q-field__bottom, .q-field--error .q-field__messages { color: var(--danger-500); }
 
 .field-label { font: 500 13px/20px var(--font-sans); color: var(--ink-700); }
+.q-select .q-field__append .q-icon, .date-field .q-field__append .q-icon { font-size: 20px; }
+.q-select .q-field__append .q-select__dropdown-icon { color: var(--ink-500); }
+.date-field .q-field__native { cursor: pointer; }
+
+/* ---------- Custom dropdown menus and calendar (glass popups) ---------- */
+.q-menu.glass-menu {
+  margin-top: 4px;
+  padding: 6px;
+  border-radius: var(--radius-lg);
+  background: rgba(255,255,255,.90);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: var(--highlight-inset), var(--shadow-lg);
+  color: var(--ink-900);
+}
+.q-menu.glass-menu .q-item {
+  min-height: 38px;
+  padding: 0 12px;
+  margin: 1px 0;
+  border-radius: 10px;
+  font: 500 14px/22px var(--font-sans);
+  color: var(--ink-700);
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+.q-menu.glass-menu .q-item .q-focus-helper { display: none; }
+.q-menu.glass-menu .q-item:hover,
+.q-menu.glass-menu .q-item.q-manual-focusable--focused { background: var(--primary-50); color: var(--ink-900); }
+.q-menu.glass-menu .q-item--active {
+  background: var(--primary-100);
+  color: var(--primary-600);
+  font-weight: 600;
+}
+/* Check mark on the chosen option (shape, not only color) */
+.q-menu.glass-menu .q-item--active::after {
+  content: "check";
+  font-family: "Material Symbols Rounded";
+  font-size: 18px;
+  margin-left: auto;
+  padding-left: 12px;
+}
+.q-menu.glass-menu::-webkit-scrollbar { width: 8px; }
+.q-menu.glass-menu::-webkit-scrollbar-thumb { background: var(--ink-100); border-radius: 999px; }
+
+/* Calendar */
+.calendar-menu { padding: 8px 8px 4px; }
+.q-date.calendar {
+  width: 296px;
+  min-width: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  font-family: var(--font-sans);
+  color: var(--ink-900);
+}
+.q-date.calendar .q-date__content, .q-date.calendar .q-date__main { background: transparent; }
+.q-date.calendar .q-date__view { padding: 8px 4px 4px; min-height: 0; }
+.q-date.calendar .q-date__navigation { height: 40px; }
+.q-date.calendar .q-date__navigation .q-btn { min-height: 32px; font: 600 15px/22px var(--font-sans); color: var(--ink-900); padding: 0 8px; }
+.q-date.calendar .q-date__arrow .q-btn { color: var(--ink-500); padding: 0; min-width: 32px; }
+.q-date.calendar .q-date__arrow .q-btn:hover { color: var(--primary-500); background: var(--primary-50); }
+.q-date.calendar .q-date__calendar-weekdays > div { font: 600 11px/16px var(--font-sans); letter-spacing: .06em; color: var(--ink-500); opacity: 1; }
+.q-date.calendar .q-date__calendar-item .q-btn {
+  width: 34px; height: 34px; min-height: 34px; padding: 0;
+  border-radius: 50%;
+  font: 500 13px/1 var(--font-sans);
+}
+.q-date.calendar .q-date__calendar-item--in .q-btn:not(.bg-primary):hover { background: var(--primary-50); color: var(--primary-600); }
+.q-date.calendar .q-date__calendar-item--out { opacity: .38; }
+.q-date.calendar .q-date__today { box-shadow: inset 0 0 0 1.5px var(--primary-300); }
+.q-date.calendar .q-date__years-content .q-btn, .q-date.calendar .q-date__months-item .q-btn { font-family: var(--font-sans); }
+.calendar-footer { padding: 2px 4px 2px; border-top: 1px solid var(--glass-divider); }
+.calendar-footer .q-btn { min-height: 32px; }
 
 /* ---------- Chips ---------- */
 
@@ -405,6 +479,13 @@ textarea:focus-visible,
   outline: 2px solid var(--primary-500) !important;
   outline-offset: 2px !important;
   box-shadow: 0 0 0 6px var(--primary-100) !important;
+}
+
+/* Dropdown lists show 9.5 options (40px each + 6px padding) and scroll; the half-cut
+   last row shows there is more. Quasar sets max-height inline, hence !important. */
+.q-menu.glass-menu:not(.calendar-menu) {
+  max-height: 386px !important;
+  overflow-y: auto !important;
 }
 
 @media (max-width: 600px) {

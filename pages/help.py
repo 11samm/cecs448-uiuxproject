@@ -3,6 +3,7 @@ import asyncio
 from nicegui import app, ui
 from styles import help_page_style
 from components.header import create_header
+from components.fields import SELECT_PROPS
 from data import mock_data
 import trip_state as ts
 
@@ -43,9 +44,9 @@ class HelpPage:
                     default_issue = mock_data.HELP_ISSUES[0]
 
                 self.issue = ui.select(mock_data.HELP_ISSUES, label='Issue', value=default_issue) \
-                    .props('outlined').classes('w-full')
+                    .props(SELECT_PROPS).classes('w-full')
                 self.support = ui.select(mock_data.HELP_SUPPORT_TYPES, label='Support needed') \
-                    .props('outlined').classes('w-full')
+                    .props(SELECT_PROPS).classes('w-full')
                 self.details = ui.textarea(label='Details (optional)',
                                            placeholder='For example: I am waiting at Bay A') \
                     .props('outlined').classes('w-full')
@@ -61,11 +62,9 @@ class HelpPage:
 
             self.result = ui.column().classes('w-full gap-2').props('aria-live=polite')
 
-            with ui.row().classes('gap-2'):
-                if reservation:
-                    ui.button('Back to my trip', icon='sym_r_arrow_back',
-                              on_click=lambda: ui.navigate.to('/my-trip')).props('outline')
-                ui.button('Plan a trip', on_click=lambda: ui.navigate.to('/plan-trip')).props('outline')
+            if reservation:
+                ui.button('Back to my trip', icon='sym_r_arrow_back',
+                          on_click=lambda: ui.navigate.to('/my-trip')).props('outline').classes('self-start')
 
     async def submit_request(self):
         missing = []

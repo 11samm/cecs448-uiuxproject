@@ -95,6 +95,15 @@ CAMPUS_BOUNDS = [[33.773859, -118.124629], [33.789827, -118.106663]]
 # Stop chosen by the simulated "Use My Location" button.
 SIMULATED_CURRENT_LOCATION = 'The Outpost Grill'
 
+# Fictional shuttle service hours: the Arrive By choices run in 30-minute
+# steps between these times (24-hour "HH:MM").
+SERVICE_START = '06:00'
+SERVICE_END = '23:30'
+ARRIVE_BY_STEP_MINUTES = 30
+# For a trip today, the first choice is at least this far from now, so the
+# pickup (up to 25 minutes before arrival) is never already in the past.
+ARRIVE_BY_MIN_NOTICE_MINUTES = 30
+
 # ---------------------------------------------------------------------------
 # Shuttles
 # ---------------------------------------------------------------------------
