@@ -58,7 +58,7 @@ def get_form() -> dict:
             'arrive_by': '',
             'pickup': None,
             'destination': None,
-            'needs': ['Wheelchair'],
+            'needs': [],  # the rider adds their own needs; nothing is assumed
         }
     return app.storage.user['trip_form']
 

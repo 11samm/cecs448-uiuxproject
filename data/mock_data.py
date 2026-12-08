@@ -10,8 +10,8 @@ change stops, rides, delays, and support responses shown in the app.
 # ---------------------------------------------------------------------------
 # Each stop has a boarding bay, map coordinates on the CSULB campus, and
 # plain-text accessible directions to it. Coordinates come from OpenStreetMap
-# where a matching building or stop exists; the Hillside stops are prototype
-# names placed approximately along the real Hillside Drive.
+# where a matching building or stop exists. The Hillside stops are prototype
+# names placed in the campus residence area on Beach Drive (west campus).
 # "{bay}" in the directions is replaced with the bay of the reserved shuttle.
 STOPS = {
     'Library': {
@@ -25,16 +25,16 @@ STOPS = {
     },
     'Hillside Village': {
         'bay': 'Bay A',
-        'lat': 33.776, 'lng': -118.1093,  # Approximate: on Hillside Drive
+        'lat': 33.781953, 'lng': -118.11997,  # Real stop: "Beach Drive & Dorms" (OpenStreetMap)
         'directions': (
             'From the Hillside Village lobby, take the ramp on the left side of the main steps '
-            'down to Hillside Drive. Turn right and continue 60 m on the sidewalk to {bay}, '
+            'down to Beach Drive. Turn right and continue 60 m on the sidewalk to {bay}, '
             'next to the bike racks.'
         ),
     },
     'Hillside Commons': {
         'bay': 'Bay A',
-        'lat': 33.77735, 'lng': -118.11088,  # Approximate: on Hillside Drive
+        'lat': 33.783358, 'lng': -118.118713,  # Approximate: by Los Alamitos Hall (residence area)
         'directions': (
             'Exit Hillside Commons through the east doors. Use the curb cut at the crosswalk, '
             'then follow the paved path 30 m to {bay} under the covered shelter.'
@@ -42,7 +42,7 @@ STOPS = {
     },
     'Hillside Dining Hall': {
         'bay': 'Bay A',
-        'lat': 33.779, 'lng': -118.1109,  # Approximate: on Hillside Drive
+        'lat': 33.783203, 'lng': -118.119492,  # Dining building in the residence area (OpenStreetMap)
         'directions': (
             'Leave the Dining Hall through the main entrance (power-assisted door). '
             'Follow the level walkway 25 m south to {bay}, beside the accessible seating area.'
@@ -73,6 +73,24 @@ STOPS = {
         ),
     },
 }
+
+# ---------------------------------------------------------------------------
+# Campus map area
+# ---------------------------------------------------------------------------
+# CSULB campus outline from OpenStreetMap ((c) OpenStreetMap contributors, ODbL),
+# simplified. The map dims everything outside it.
+CAMPUS_OUTLINE = [[33.786878, -118.123129], [33.785735, -118.122574], [33.784733, -118.122297],
+ [33.782193, -118.122168], [33.781492, -118.122206], [33.781472, -118.115411],
+ [33.775516, -118.115442], [33.77543, -118.115135], [33.775427, -118.113106],
+ [33.775309, -118.112321], [33.775059, -118.111406], [33.780565, -118.111402],
+ [33.780563, -118.110105], [33.780794, -118.109937], [33.780426, -118.109201],
+ [33.781627, -118.109182], [33.781657, -118.108196], [33.788134, -118.108163],
+ [33.78814, -118.10981], [33.788553, -118.109803], [33.788627, -118.121041],
+ [33.786152, -118.12108], [33.786878, -118.123129]]
+
+# [[south, west], [north, east]]: the outline plus a small margin. The map cannot
+# be panned or zoomed out beyond this box.
+CAMPUS_BOUNDS = [[33.773859, -118.124629], [33.789827, -118.106663]]
 
 # Stop chosen by the simulated "Use My Location" button.
 SIMULATED_CURRENT_LOCATION = 'The Outpost Grill'

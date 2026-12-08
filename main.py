@@ -1,8 +1,11 @@
 import os
 from dotenv import load_dotenv
 from nicegui import app, ui
-from styles import global_style
+from styles import body_html, global_style, head_html
 from pages import login, plan_trip, my_trip, help
+
+# Self-drawn campus base map (built by tools/build_map.py)
+app.add_static_files('/static', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static'))
 
 @ui.page('/login')
 def login_page():
@@ -37,6 +40,8 @@ if __name__ in ["__main__", "__mp_main__"]:
         raise SystemExit('STO_SECRET is not set. Add it to a .env file or the environment (see README).')
 
     # Added before ui.run so the shared CSS also applies when reload is off (ui.run blocks then)
+    ui.add_head_html(head_html, shared=True)
+    ui.add_body_html(body_html, shared=True)
     ui.add_css(global_style, shared=True)
     ui.run(
         title='SoloTranspo',
