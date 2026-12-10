@@ -7,18 +7,38 @@
 - Javier Salamanca
 - Samuel Garcia
 
+## Tools and Dependencies
+
+- Python 3.14+
+- [NiceGUI](https://nicegui.io) 4.1 (uses Quasar, Vue, and Tailwind)
+- python-dotenv
+
 ## Setup Instructions
 
-1. Clone the repository and navigate to the root directory
+1. Install [Python](https://www.python.org) (if not installed already)
 
-2. Install [Python](https://www.python.org) 
+2. Clone the repository and navigate to the root directory, then open PowerShell
 
-3. Install required dependencies: `nicegui`, `dotenv` (others are included in the Standard Python Library)
+3. Create and activate a virtual environment, then install dependencies: `nicegui`, `dotenv` (others are included in the Standard Python Library)
 
-4. Create a `.env` file in the root directory with an environment variable `STO_SECRET`
+    ```powershell
+    python -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+    pip install -r requirements.txt
+    ```
 
-```bash
-STO_SECRET = secret_key_here
-```
+4. Create a `.env` file in the project folder with a `STO_SECRET` environment 
+    variable. NiceGUI requires it for session storage.
 
-5. Run the application using `python main.py` 
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+    Set the environment variable to any long string of characters
+    ```bash
+    STO_SECRET = secret_key_here
+    ```
+
+5. Run the application using `python main.py`
+
+6. Open the app at http://localhost:8080, if not automatically opened in the browser
