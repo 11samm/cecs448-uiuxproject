@@ -203,32 +203,32 @@ class PlanTripPage:
         self.places_chips.refresh()
 
     def search_rides(self):
-        # if not self.trip_date.value:
-        #     ui.notify('Choose a trip date', type='warning')
-        #     return
+        if not self.trip_date.value:
+            ui.notify('Choose a trip date', type='warning')
+            return
         
-        # if not self.arrival_time.value:
-        #     ui.notify('Choose an arrival time', type='warning')
-        #     return
+        if not self.arrival_time.value:
+            ui.notify('Choose an arrival time', type='warning')
+            return
         
-        # if not self.current_location.value or not self.destination.value:
-        #     ui.notify('Choose a starting point and destination.', type='warning')
-        #     return
+        if not self.current_location.value or not self.destination.value:
+            ui.notify('Choose a starting point and destination.', type='warning')
+            return
 
-        # if self.current_location.value == self.destination.value:
-        #     ui.notify('Choose two different locations.', type='warning')
-        #     return
+        if self.current_location.value == self.destination.value:
+            ui.notify('Choose two different locations.', type='warning')
+            return
 
-        # app.storage.user['trip_details'] = {
-        #     "trip_date": self.trip_date.value,
-        #     "arrival_time": self.trip_date.value,
-        #     "accessibility_needs": self.accessibility_needs,
-        #     "current_location": self.current_location.value,
-        #     "destination": self.destination.value
-        # }
+        app.storage.user['trip_details'] = {
+            "trip_date": self.trip_date.value,
+            "arrival_time": self.trip_date.value,
+            "accessibility_needs": self.accessibility_needs,
+            "current_location": self.current_location.value,
+            "destination": self.destination.value
+        }
 
         calculated_state, calculated_shuttle_options = \
-            get_shuttle_options(self.current_location, self.destination)
+            get_shuttle_options(self.current_location.value, self.destination.value)
 
         self.confirm_trip_dialog = ConfirmTripDialogs(
             current_location=self.current_location.value or "The Outpost Grill",
