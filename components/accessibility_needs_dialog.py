@@ -1,29 +1,13 @@
 from nicegui import ui
 
-class AccessibilityNeedsDialog:
-    NEED_OPTIONS = [
-        (
-            'Wheelchair',
-            'For riders who use a wheelchair for mobility',
-        ),
-        (
-            'Mobility aid',
-            'For riders who use a cane, walker, or other mobility aid',
-        ),
-        (
-            'Extra boarding time',
-            'For riders who require extended time (+10 minutes) to board/exit the shuttle',
-        ),
-        (
-            'Service animal',
-            'For riders traveling with a service animal',
-        ),
-        (
-            'Other',
-            'Describe any other assistance you need',
-        ),
-    ]
+NEEDS = {
+    'Wheelchair': 'For riders who use a wheelchair for mobility',
+    'Mobility aid': 'For riders who use a cane, walker, or other mobility aid',
+    'Extra boarding time': 'For riders who require extended time (+10 minutes) to board/exit the shuttle',
+    'Service animal': 'For riders traveling with a service animal'
+}
 
+class AccessibilityNeedsDialog:
     def __init__(self, on_done):
         self.on_done = on_done # Callback to modify Plan Trip page when "Done" is clicked
         self.selected = set() # Set of persisted selections
@@ -57,7 +41,7 @@ class AccessibilityNeedsDialog:
 
         with self.options_container:
             matches = [
-                (name, desc) for name, desc in self.NEED_OPTIONS
+                (name, desc) for name, desc in NEEDS.items()
                     if (q in name.lower() or q in desc.lower())
             ]
 

@@ -1,0 +1,116 @@
+from nicegui import ui
+
+class ConfirmTripDialogs:
+    LEGAL_STATES = {'available', 'alternative', 'none'}
+
+    def __init__(self, current_location, destination, needs, state, shuttle_options, on_select_ride):
+        if state not in self.LEGAL_STATES:
+            # Should not happen since it's all hardcoded, but just in case
+            raise ValueError("calculated_state must be 'available', 'alternative', or 'none'")
+
+        self.current_location = current_location
+        self.destination = destination
+        self.needs = needs
+        self.state = state
+        self.shuttle_options = shuttle_options
+        self.on_select_ride = on_select_ride
+
+        self.selected_ride = None
+
+        self._build_content()
+
+    def _build_content(self):
+        titles = {
+            'available': 'Available Rides',
+            'alternative': 'Alternative Shuttles',
+            'none': 'No Rides Available',
+        }
+
+        with ui.dialog().props('persistent') as self.dialog:
+            with ui.card().classes('w-full max-w-xl rounded-xl bg-white p-5'):
+                ui.label(titles[self.state]).classes('text-lg font-bold')
+
+                if self.state == 'available':
+                    self._build_available_dialog()
+                elif self.state == 'alternative':
+                    self._build_alternative_dialog()
+                else:
+                    self._build_none_dialog()
+
+    def _build_available_dialog(self):
+        self._notice(
+            'Matching shuttle rides are available for this trip.',
+            icon='check_circle',
+            color='green',
+        )
+        ui.label('[Pickup Time]  ·  [Trip Length]  ·  [Pickup Spot]  ·  [Needs]').classes('text-sm text-gray-600')
+        for option in self.shuttle_options:
+            self._ride_card(option)
+        self._action_buttons('Select Ride', self.select_ride)
+
+    def _build_alternative_dialog(self):
+        self._notice(
+            'No shuttle matches the selected needs at your chosen time.',
+            icon='warning',
+            color='amber',
+        )
+        ui.label('[Pickup Time]  ·  [Trip Length]  ·  [Pickup Spot]  ·  [Needs]').classes('text-sm text-gray-600')
+        ui.label('Closest Alternative(s)').classes('font-semibold')
+        for option in self.shuttle_options:
+            self._ride_card(option)
+        self._action_buttons('Select Ride', self.select_ride)
+
+    def _build_none_dialog(self):
+        self._notice(
+            'No accessible shuttles are available for this trip.',
+            icon='error',
+            color='red',
+        )
+        with ui.card().classes('w-full bg-gray-200 text-center'):
+            ui.label('No alternatives found').classes('font-semibold')
+            ui.label(
+                'Update your trip details or request assistance from a representative.'
+            ).classes('text-sm text-gray-600')
+
+        with ui.row().classes('w-full justify-end gap-2'):
+            ui.button('Update Details', on_click=self.dialog.close).props('outline')
+            ui.button(
+                'Request Assistance',
+                on_click=self.request_assistance,
+            ).props('unelevated')
+
+    def _notice(self, message, icon, color):
+        with ui.row().classes('w-full items-center gap-2 rounded bg-gray-200 p-2'):
+            ui.icon(icon, size="md", color=color)
+            ui.label(message).classes('text-sm')
+
+    def _ride_card(self, option):
+        with ui.card().classes('w-full bg-gray-200 gap-1'):
+            with ui.row().classes('w-full items-center justify-between'):
+                ui.label(option.title).classes('font-semibold')
+                # TODO: Implement selection functionality, conditionally show this badge
+                # Also update styling when specific option is selected
+                ui.badge('✔ Selected')
+            ui.label(option.arrival_time).classes('text-sm text-gray-600')
+            ui.label(option.trip_time).classes('text-sm text-gray-600')
+            ui.label(option.pickup_spot).classes('text-sm text-gray-600')
+            ui.label(option.accommodations).classes('text-sm text-gray-600')
+
+    def _action_buttons(self, primary_label, action):
+        with ui.row().classes('w-full justify-end gap-2'):
+            ui.button('Update Details', on_click=self.dialog.close).props('outline')
+            ui.button(primary_label, on_click=action).props('unelevated')
+
+    def select_ride(self):
+        if self.selected_ride is None:
+            ui.notify("Select a ride to confirm (This shouldn't appear)", type='warning')
+            return
+        self.dialog.close()
+        self.on_select_ride(self.selected_ride)
+
+    def request_assistance(self):
+        self.dialog.close()
+        ui.notify('Request assistance (implement later)')
+
+    def open(self):
+        self.dialog.open()

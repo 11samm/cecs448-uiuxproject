@@ -15,11 +15,13 @@ class LoginPage:
 
         app.storage.user['username'] = username_value
         app.storage.user['is_guest'] = False
+        app.storage.user['recent_places'] = []
         ui.navigate.to('/')
 
     def __continue_as_guest(self) -> None:
         app.storage.user['username'] = 'Guest'
         app.storage.user['is_guest'] = True
+        app.storage.user['recent_places'] = []
         ui.navigate.to('/')
 
     def __create_account(self) -> None:

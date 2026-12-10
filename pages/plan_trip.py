@@ -2,16 +2,42 @@ from nicegui import app, ui
 from styles import plan_trip_page_style
 from components.header import create_header
 from components.accessibility_needs_dialog import AccessibilityNeedsDialog
+from components.confirm_trip_dialogs import ConfirmTripDialogs
+from components.shuttle_options import get_shuttle_options
 
 class PlanTripPage:
-    STOPS = [
-        'Library',
-        'Hillside Village',
+    LOCATIONS = [
+        'Brotman Hall', 
+        'Engineering 1', 
+        'Engineering 2', 
+        'Engineering 3', 
+        'Engineering 4', 
+        'Hillside Commons', 
+        'Hillside Dining Hall', 
+        'Hillside Village', 
+        'Kinesiology', 
+        'Liberal Arts 1', 
+        'Library', 
+        'Psychology', 
         'The Outpost Grill',
+        'Vivian Engineering Center'
+    ]
+
+    DESTINATIONS = [
+        'Academic Services', 
+        'Engineering 3', 
+        'Hillside Commons', 
+        'Hillside Dining Hall', 
+        'Hillside Village',
+        'Library', 
+        'Psychology', 
+        'Vivian Engineering Center'
     ]
 
     def __init__(self) -> None:
         create_header(self.__class__.__name__)
+        app.storage.user['trip_details'] = {}
+        self.accessibility_needs = []
         self.create_content()
 
     def create_content(self):
@@ -60,7 +86,7 @@ class PlanTripPage:
                     .classes('w-full gap-2 pr-1 flex-nowrap trip-field items-center') \
                     .style('border: 1px solid rgba(0, 0, 0, 0.24);'):
                         self.current_location = ui.select(
-                            options=self.STOPS,
+                            options=self.LOCATIONS,
                             label='Enter current location',
                             with_input=True,
                         ) \
@@ -93,9 +119,12 @@ class PlanTripPage:
                         .classes('w-full gap-2 pr-1 flex-nowrap trip-field items-center') \
                         .style('border: 1px solid rgba(0, 0, 0, 0.24);'):
                             self.destination = ui.select(
-                                options=self.STOPS,
+                                options=self.DESTINATIONS,
                                 label='Search for destination',
                                 with_input=True,
+                                on_change=
+                                    lambda place: 
+                                        self.update_recent_places(place.value)
                             ) \
                             .props(f'outlined dense hide-dropdown-icon use-chips') \
                             .classes('w-full trip-field')
@@ -108,19 +137,10 @@ class PlanTripPage:
                             .props('outline rounded dense no-caps') \
                             .classes('rounded-full whitespace-nowrap !bg-white')
 
-                    # Saved places list
-                    # TODO: Let user "save" places
-                    # TODO: Populate with recently chosen destinations
                     with ui.column().classes('w-full gap-1'):
-                        ui.label('Saved/Recent Places').classes('text-xs font-bold')
+                        ui.label('Recent Destinations').classes('text-xs font-bold')
 
-                        with ui.row().classes('gap-0') as self.places_chips:
-                            for stop in self.STOPS:
-                                ui.chip(
-                                    text=stop, 
-                                    color="white", 
-                                    on_click=lambda _, stop=stop: self.destination.set_value(stop)
-                                )
+                        self.places_chips()
 
                 ui.button(
                     text='Confirm Trip',
@@ -143,6 +163,7 @@ class PlanTripPage:
         self.results = ui.column().classes('w-full gap-3')
 
     def update_accessibility_summary(self, selected_needs):
+        self.accessibility_needs = list(selected_needs)
         self.needs_chips.clear()
 
         with self.needs_chips:
@@ -165,37 +186,84 @@ class PlanTripPage:
         self.current_location.set_value("The Outpost Grill")
         ui.notify('Looking up your location…')
 
+    @ui.refreshable_method
+    def places_chips(self):
+        with ui.row().classes('gap-0'):
+            for stop in app.storage.user['recent_places']:
+                ui.chip(
+                    text=stop, 
+                    color="white", 
+                    on_click=lambda _, stop=stop: self.destination.set_value(stop)
+                )
+        
+    def update_recent_places(self, location):
+        if location not in app.storage.user['recent_places']:
+            app.storage.user['recent_places'].append(location)
+
+        self.places_chips.refresh()
+
     def search_rides(self):
-        # TODO: Add full validation
-        if not self.current_location.value or not self.destination.value:
-            ui.notify('Choose a starting point and destination.', type='warning')
-            return
+        # if not self.trip_date.value:
+        #     ui.notify('Choose a trip date', type='warning')
+        #     return
+        
+        # if not self.arrival_time.value:
+        #     ui.notify('Choose an arrival time', type='warning')
+        #     return
+        
+        # if not self.current_location.value or not self.destination.value:
+        #     ui.notify('Choose a starting point and destination.', type='warning')
+        #     return
 
-        if self.current_location.value == self.destination.value:
-            ui.notify('Choose two different locations.', type='warning')
-            return
+        # if self.current_location.value == self.destination.value:
+        #     ui.notify('Choose two different locations.', type='warning')
+        #     return
 
-        self.results.clear()
+        # app.storage.user['trip_details'] = {
+        #     "trip_date": self.trip_date.value,
+        #     "arrival_time": self.trip_date.value,
+        #     "accessibility_needs": self.accessibility_needs,
+        #     "current_location": self.current_location.value,
+        #     "destination": self.destination.value
+        # }
 
-        # TODO: Use dialog popup instead of label at bottom of page
-        # TODO: Add "Alternative" and "None" options
-        # TODO: Add styling to adhere to prototype
-        # TODO: Add "Ride Reserved" confirmation
-        with self.results:
-            ui.label('Available Rides').classes('text-xl font-bold')
+        calculated_state, calculated_shuttle_options = \
+            get_shuttle_options(self.current_location, self.destination)
 
-            with ui.card().classes('w-full'):
-                ui.label('Shuttle option').classes('text-lg font-bold')
-                ui.label(f'{self.current_location.value} to {self.destination.value}')
+        self.confirm_trip_dialog = ConfirmTripDialogs(
+            current_location=self.current_location.value or "The Outpost Grill",
+            destination=self.destination.value or "Library",
+            needs=self.accessibility_needs or ["Wheelchair"],
+            state=calculated_state,
+            shuttle_options=calculated_shuttle_options,
+            on_select_ride=self.select_ride,
+        )
 
-                ui.button(
-                    text="Update Details",
-                    on_click=self.results.clear
-                )
-                ui.button(
-                    text="Select Ride",
-                    on_click=self.select_ride,
-                )
+        self.confirm_trip_dialog.open()
 
-    def select_ride(self):
-        ui.notify('Reservation submitted.')
+        # self.results.clear()
+
+        # # TODO: Use dialog popup instead of label at bottom of page
+        # # TODO: Add "Alternative" and "None" options
+        # # TODO: Add styling to adhere to prototype
+        # # TODO: Add "Ride Reserved" confirmation
+        # with self.results:
+        #     ui.label('Available Rides').classes('text-xl font-bold')
+
+        #     with ui.card().classes('w-full'):
+        #         ui.label('Shuttle option').classes('text-lg font-bold')
+        #         ui.label(f'{self.current_location.value} to {self.destination.value}')
+
+        #         ui.button(
+        #             text="Update Details",
+        #             on_click=self.results.clear
+        #         )
+        #         ui.button(
+        #             text="Select Ride",
+        #             on_click=self.select_ride,
+        #         )
+
+    def select_ride(self, selected_option):
+        if self.confirm_trip_dialog is not None:
+            self.confirm_trip_dialog.dialog.delete()
+        ui.notify('Reservation submitted (Implement later).')
