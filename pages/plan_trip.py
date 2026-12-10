@@ -4,6 +4,7 @@ from components.header import create_header
 from components.accessibility_needs_dialog import AccessibilityNeedsDialog
 from components.confirm_trip_dialogs import ConfirmTripDialogs
 from components.shuttle_options import get_shuttle_options
+from datetime import date, datetime
 
 class PlanTripPage:
     LOCATIONS = [
@@ -35,9 +36,16 @@ class PlanTripPage:
     ]
 
     def __init__(self) -> None:
+        if not app.storage.user.get('trip_details'):
+            app.storage.user['trip_details'] = {
+                'trip_date': date.today().isoformat(),
+                'arrival_time': None,
+                'current_location': None,
+                'destination': None,
+                'accessibility_needs': []
+            }
+        self.form = app.storage.user['trip_details']
         create_header(self.__class__.__name__)
-        app.storage.user['trip_details'] = {}
-        self.accessibility_needs = []
         self.create_content()
 
     def create_content(self):
@@ -54,13 +62,15 @@ class PlanTripPage:
                         ui.label('Trip Date').classes('text-xs font-bold')
                         self.trip_date = ui.input(placeholder='Enter trip date') \
                             .props(f'outlined dense type=date') \
-                            .classes('w-full trip-field')
+                            .classes('w-full trip-field') \
+                            .bind_value(self.form, "trip_date")
 
                     with ui.column().classes('flex-1 gap-1'):
                         ui.label('Arrive By').classes('text-xs font-bold')
                         self.arrival_time = ui.input(placeholder='Enter arrival time') \
                             .props(f'outlined dense type=time') \
-                            .classes('w-full trip-field')
+                            .classes('w-full trip-field') \
+                            .bind_value(self.form, "arrival_time")
 
                 # Accessibility Needs
                 with ui.column().classes('flex-1 gap-1'):
@@ -88,7 +98,10 @@ class PlanTripPage:
                         self.current_location = ui.select(
                             options=self.LOCATIONS,
                             label='Enter current location',
+                            value=self.form.get('current_location', None),
                             with_input=True,
+                            on_change=lambda loc: 
+                                self.form.update({'current_location': loc.value})
                         ) \
                         .props(f'outlined dense hide-dropdown-icon use-chips') \
                         .classes('w-full trip-field')
@@ -121,10 +134,11 @@ class PlanTripPage:
                             self.destination = ui.select(
                                 options=self.DESTINATIONS,
                                 label='Search for destination',
+                                value=self.form.get('destination', None),
                                 with_input=True,
                                 on_change=
                                     lambda place: 
-                                        self.update_recent_places(place.value)
+                                        self.change_destination(place.value)
                             ) \
                             .props(f'outlined dense hide-dropdown-icon use-chips') \
                             .classes('w-full trip-field')
@@ -155,6 +169,15 @@ class PlanTripPage:
                     'w-full h-full bg-gray-200 rounded ' \
                     'flex items-center justify-center'
                 ):
+                    m = ui.leaflet(center=(51.505, -0.09), options = {
+                        "scrollWheelZoom": False,
+                        "minZoom": 13,
+                        "maxZoom": 13,
+                        "maxBounds": [
+                            [40.712, -74.227],
+                            [40.774, -74.125]
+                        ]
+                    })
                     ui.label(
                         'Map showing your location, shuttle stops, '
                         'and the selected route'
@@ -163,8 +186,13 @@ class PlanTripPage:
         self.results = ui.column().classes('w-full gap-3')
 
     def update_accessibility_summary(self, selected_needs):
-        self.accessibility_needs = list(selected_needs)
+        self.form['accessibility_needs'] = list(selected_needs)
+        print(app.storage.user['trip_details'])
         self.needs_chips.clear()
+
+        def remove_need(need):
+            self.accessibility_dialog.remove_need(need)
+            self.form['accessibility_needs'].remove(need)
 
         with self.needs_chips:
             if selected_needs:
@@ -174,7 +202,7 @@ class PlanTripPage:
                         color='silver', 
                         removable=True, 
                         on_value_change=lambda _, need=need: 
-                            self.accessibility_dialog.remove_need(need)
+                            remove_need(need)
                     )
 
             ui.chip(text='Add Accessibility Need', 
@@ -195,73 +223,82 @@ class PlanTripPage:
                     color="white", 
                     on_click=lambda _, stop=stop: self.destination.set_value(stop)
                 )
-        
-    def update_recent_places(self, location):
+
+    def change_destination(self, location):
+        if location is None: return
+
+        self.form['destination'] = location
+
         if location not in app.storage.user['recent_places']:
-            app.storage.user['recent_places'].append(location)
+            app.storage.user['recent_places'].insert(0, location)
+            if len(app.storage.user['recent_places']) > 3:
+                app.storage.user['recent_places'].pop()
 
         self.places_chips.refresh()
 
+    def validate_form(self):
+        errors = {}
+        if not self.form.get('trip_date'):
+            errors['trip_date'] = "Choose a trip date"
+        else:
+            if date.fromisoformat(self.form['trip_date']) < date.today():
+                errors['trip_date'] = 'Trip date cannot be in the past.'
+        
+        if not self.form.get('arrival_time'):
+            errors['arrival_time'] = "Choose an arrival time"
+        else:
+            if self.form['arrival_time'] < datetime.now().time().isoformat():
+                errors['arrival_time'] = 'Arrival time cannot be in the past.'
+        
+        if not self.form.get('current_location'):
+            errors['current_location'] = "Enter your starting location"
+
+        if not self.form.get('destination'):
+            errors['destination'] = "Choose a starting point and destination."
+        else:
+            if self.form.get('current_location', '') == self.form.get('destination'):
+                errors['destination'] = "Choose a destination different from starting location"
+
+        return errors
+
+    def error_message(self, msg):
+        return f'error error-message="{msg}"'
+
+    def show_errors(self, errors):
+        print(errors)
+        if errors.get('trip_date'):
+            error_msg = f'error error-message="{errors['trip_date']}"'
+            self.trip_date.props(add=error_msg)
+        if errors.get('arrival_time'):
+            error_msg = f'error error-message="{errors['arrival_time']}"'
+            self.arrival_time.props(add=error_msg)
+        if errors.get('current_location'):
+            error_msg = f'error error-message="{errors['current_location']}"'
+            self.current_location.props(add=error_msg)
+        if errors.get('destination'):
+            error_msg = f'error error-message="{errors['destination']}"'
+            self.destination.props(add=error_msg)
+
     def search_rides(self):
-        if not self.trip_date.value:
-            ui.notify('Choose a trip date', type='warning')
+        errors = self.validate_form()
+        if errors:
+            self.show_errors(errors)
+            ui.notify('There are errors with your form', type='warning')
             return
-        
-        if not self.arrival_time.value:
-            ui.notify('Choose an arrival time', type='warning')
-            return
-        
-        if not self.current_location.value or not self.destination.value:
-            ui.notify('Choose a starting point and destination.', type='warning')
-            return
-
-        if self.current_location.value == self.destination.value:
-            ui.notify('Choose two different locations.', type='warning')
-            return
-
-        app.storage.user['trip_details'] = {
-            "trip_date": self.trip_date.value,
-            "arrival_time": self.trip_date.value,
-            "accessibility_needs": self.accessibility_needs,
-            "current_location": self.current_location.value,
-            "destination": self.destination.value
-        }
 
         calculated_state, calculated_shuttle_options = \
-            get_shuttle_options(self.current_location.value, self.destination.value)
+            get_shuttle_options(self.form)
 
         self.confirm_trip_dialog = ConfirmTripDialogs(
-            current_location=self.current_location.value or "The Outpost Grill",
-            destination=self.destination.value or "Library",
-            needs=self.accessibility_needs or ["Wheelchair"],
+            current_location=self.form['current_location'] or "The Outpost Grill",
+            destination=self.form['destination'] or "Library",
+            needs=self.form['accessibility_needs'] or ["Wheelchair"],
             state=calculated_state,
             shuttle_options=calculated_shuttle_options,
             on_select_ride=self.select_ride,
         )
 
         self.confirm_trip_dialog.open()
-
-        # self.results.clear()
-
-        # # TODO: Use dialog popup instead of label at bottom of page
-        # # TODO: Add "Alternative" and "None" options
-        # # TODO: Add styling to adhere to prototype
-        # # TODO: Add "Ride Reserved" confirmation
-        # with self.results:
-        #     ui.label('Available Rides').classes('text-xl font-bold')
-
-        #     with ui.card().classes('w-full'):
-        #         ui.label('Shuttle option').classes('text-lg font-bold')
-        #         ui.label(f'{self.current_location.value} to {self.destination.value}')
-
-        #         ui.button(
-        #             text="Update Details",
-        #             on_click=self.results.clear
-        #         )
-        #         ui.button(
-        #             text="Select Ride",
-        #             on_click=self.select_ride,
-        #         )
 
     def select_ride(self, selected_option):
         if self.confirm_trip_dialog is not None:

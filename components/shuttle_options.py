@@ -1,5 +1,5 @@
-def get_shuttle_options(current_location, destination):
-    # Populate rides with mock data based on current_location and destination selection
+def get_shuttle_options(form):
+    # Populate rides with mock data based on form selections
     # Hardcoded routes
     calculated_state = 'none'
     rides = [
