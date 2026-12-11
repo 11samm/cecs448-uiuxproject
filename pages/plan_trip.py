@@ -4,6 +4,7 @@ from components.header import create_header
 from components.accessibility_needs_dialog import AccessibilityNeedsDialog
 from components.confirm_trip_dialogs import ConfirmTripDialogs
 from components.shuttle_options import get_shuttle_options
+from components.trip_map import TripMap
 from datetime import date, datetime
 
 class PlanTripPage:
@@ -165,23 +166,7 @@ class PlanTripPage:
             with ui.card().classes('w-full lg:flex-1 bg-gray-600 items-center'):
                 ui.label('Map').classes('text-xl text-white font-bold')
 
-                with ui.element('div').classes(
-                    'w-full h-full bg-gray-200 rounded ' \
-                    'flex items-center justify-center'
-                ):
-                    m = ui.leaflet(center=(51.505, -0.09), options = {
-                        "scrollWheelZoom": False,
-                        "minZoom": 13,
-                        "maxZoom": 13,
-                        "maxBounds": [
-                            [40.712, -74.227],
-                            [40.774, -74.125]
-                        ]
-                    })
-                    ui.label(
-                        'Map showing your location, shuttle stops, '
-                        'and the selected route'
-                    ).classes('text-center text-gray-600')
+                TripMap()
 
         self.results = ui.column().classes('w-full gap-3')
 
