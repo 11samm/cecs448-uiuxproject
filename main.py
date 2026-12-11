@@ -4,6 +4,8 @@ from nicegui import app, ui
 from styles import global_style
 from pages import login, plan_trip, help
 
+app.add_static_files('/static', 'static')
+
 @ui.page('/login')
 def login_page():
     login.LoginPage()
