@@ -1,3 +1,4 @@
+from dataclasses import asdict
 from nicegui import app, ui
 from styles import plan_trip_page_style
 from components.header import create_header
@@ -5,6 +6,8 @@ from components.accessibility_needs_dialog import AccessibilityNeedsDialog
 from components.confirm_trip_dialogs import ConfirmTripDialogs
 from components.shuttle_options import get_shuttle_options
 from components.trip_map import TripMap
+from models.ride import Ride
+from models.reservation import Reservation
 from datetime import date, datetime
 
 class PlanTripPage:
@@ -285,7 +288,26 @@ class PlanTripPage:
 
         self.confirm_trip_dialog.open()
 
-    def select_ride(self, selected_option):
+    def select_ride(self, selected_ride: Ride):
+        self.reservation = Reservation.from_ride(
+            selected_ride,
+            self.form
+        )
+
+        # Persist reservation across pages
+        app.storage.user['reservation'] = asdict(
+            self.reservation
+        )
+
+        print(app.storage.user['reservation'])
+
         if self.confirm_trip_dialog is not None:
             self.confirm_trip_dialog.dialog.delete()
-        ui.notify('Reservation submitted (Implement later).')
+            self.confirm_trip_dialog = None
+        # ui.notify('Reservation submitted (Implement later).')
+
+        # self.ride_reserved_dialog = RideReservedDialog(
+        #     reservation=self.reservation
+        # )
+
+        # self.ride_reserved_dialog.open()
