@@ -1,0 +1,37 @@
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from models.ride import Ride
+
+@dataclass
+class Reservation:
+    shuttle: str
+    trip_date: str
+    pickup_time: str
+    arrival_time: str
+    pickup_stop: str
+    destination: str
+    accommodations: str
+    boarding: str
+    status: str = 'reserved'
+    vehicle_id: str = 'Not assigned'
+
+    @classmethod
+    def from_ride(cls, ride: Ride, form: dict):
+        pickup = datetime.strptime(
+            f"{form['trip_date']} {ride.pickup_time}",
+            "%Y-%m-%d %I:%M %p"
+        )
+
+        duration = int(ride.trip_time.split()[0])
+        arrival = pickup + timedelta(minutes=duration)
+
+        return cls(
+            shuttle=ride.title,
+            trip_date=form['trip_date'],
+            pickup_time=ride.pickup_time,
+            arrival_time=arrival.strftime('%I:%M %p').lstrip('0'),
+            pickup_stop=ride.pickup_spot,
+            destination=form['destination'],
+            accommodations=ride.accommodations,
+            boarding='Not specified',
+        )

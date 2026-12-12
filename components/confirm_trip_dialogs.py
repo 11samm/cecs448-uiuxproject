@@ -1,9 +1,10 @@
 from nicegui import ui
+from models.ride import Ride
 
 class ConfirmTripDialogs:
     LEGAL_STATES = {'available', 'alternative', 'none'}
 
-    def __init__(self, current_location, destination, needs, state, shuttle_options, on_select_ride):
+    def __init__(self, current_location, destination, needs, state, shuttle_options: list[Ride], on_select_ride):
         if state not in self.LEGAL_STATES:
             # Should not happen since it's all hardcoded, but just in case
             raise ValueError("calculated_state must be 'available', 'alternative', or 'none'")
@@ -16,6 +17,7 @@ class ConfirmTripDialogs:
         self.on_select_ride = on_select_ride
 
         self.selected_ride = None
+        self.ride_cards = []
 
         self._build_content()
 
@@ -84,17 +86,33 @@ class ConfirmTripDialogs:
             ui.icon(icon, size="md", color=color)
             ui.label(message).classes('text-sm')
 
-    def _ride_card(self, option):
-        with ui.card().classes('w-full bg-gray-200 gap-1'):
+    def _ride_card(self, option: Ride):
+        with ui.card().classes('w-full bg-gray-200 gap-1 cursor-pointer outline-2 outline-transparent') as card:
             with ui.row().classes('w-full items-center justify-between'):
                 ui.label(option.title).classes('font-semibold')
-                # TODO: Implement selection functionality, conditionally show this badge
-                # Also update styling when specific option is selected
-                ui.badge('✔ Selected')
-            ui.label(option.arrival_time).classes('text-sm text-gray-600')
+                badge = ui.badge('✔ Selected', color='green')
+                badge.set_visibility(False)
+
+            ui.label(option.pickup_time).classes('text-sm text-gray-600')
             ui.label(option.trip_time).classes('text-sm text-gray-600')
             ui.label(option.pickup_spot).classes('text-sm text-gray-600')
             ui.label(option.accommodations).classes('text-sm text-gray-600')
+
+        self.ride_cards.append((option, card, badge))
+        card.on('click', lambda: self._set_selected_ride(option))
+
+    def _set_selected_ride(self, selected_ride: Ride):
+        self.selected_ride = selected_ride
+
+        for ride, card, badge in self.ride_cards:
+            selected = ride is selected_ride
+
+            badge.set_visibility(selected)
+
+            card.classes(
+                add='outline-gray-800' if selected else 'outline-transparent',
+                remove='outline-transparent' if selected else 'outline-gray-800'
+            )
 
     def _action_buttons(self, primary_label, action):
         with ui.row().classes('w-full justify-end gap-2'):
@@ -103,7 +121,7 @@ class ConfirmTripDialogs:
 
     def select_ride(self):
         if self.selected_ride is None:
-            ui.notify("Select a ride to confirm (This shouldn't appear)", type='warning')
+            ui.notify("Select a ride to confirm", type='warning')
             return
         self.dialog.close()
         self.on_select_ride(self.selected_ride)
