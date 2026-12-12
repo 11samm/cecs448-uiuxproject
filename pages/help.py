@@ -1,11 +1,31 @@
 from nicegui import app, ui
 from styles import help_page_style
 from components.header import create_header
+from components.assistance_request_dialogs import AssistanceRequestDialogs
 
 class HelpPage:
     def __init__(self) -> None:
         create_header(self.__class__.__name__)
+        self.selected_issue = None
+        self.dialogs = AssistanceRequestDialogs(self._select_issue)
         self.__create_content()
+
+    # Update the selected issue
+    def _select_issue(self, issue):
+        self.selected_issue = issue
+        self.issue_button.set_text(issue)
+
+    # Submit the assistance request
+    def _confirm_request(self):
+        # Make sure an issue has been selected
+        if self.selected_issue is None:
+            ui.notify('Please select an issue', type='warning')
+            return
+        # Display the assistance request dialog
+        self.dialogs.show_agent_connected(
+            self.selected_issue,
+            self.support_method.value
+        )
 
     def __create_content(self):
         ui.add_css(help_page_style)
@@ -26,19 +46,15 @@ class HelpPage:
 
             # Issue selection
             self.issue_button = ui.button(
-                'Select Issue', icon='expand_more'
-            ).classes('w-72')
+                'Select Issue',
+                icon='expand_more',
+                on_click=self.dialogs.open_issue_dialog ).classes('w-72')
 
             # Support method selection
-            self.support_method = ui.select(
-                ['Physical Support', 'Virtual Support'],
-                value='Physical Support'
+            self.support_method = ui.select(['Physical Support', 'Virtual Support'], value='Physical Support'
             ).props('outlined').classes('w-72')
 
             # Space between selections and confirm button
             ui.space().classes('h-20')
-
             # Confirm assistance request
-            ui.button('Confirm Request').classes(
-                'w-full text-xl rounded-lg'
-            )
+            ui.button('Confirm Request', on_click=self._confirm_request ).classes('w-full text-xl rounded-lg')
