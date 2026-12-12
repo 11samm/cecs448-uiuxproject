@@ -1,7 +1,9 @@
+from models.ride import Ride
+
 def get_shuttle_options(form):
     # Populate rides with mock data based on form selections
     # Hardcoded routes
-    calculated_state = 'none'
+    calculated_state = 'available'
     rides = [
         Ride(
             "Shuttle 13A",
@@ -12,11 +14,3 @@ def get_shuttle_options(form):
         )
     ]
     return calculated_state, rides
-
-class Ride:
-    def __init__(self, title, arrival_time, trip_time, pickup_spot, accomodations):
-        self.title = title
-        self.arrival_time = arrival_time
-        self.trip_time = trip_time
-        self.pickup_spot = pickup_spot
-        self.accommodations = accomodations
