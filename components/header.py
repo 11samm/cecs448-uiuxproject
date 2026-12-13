@@ -6,15 +6,21 @@ def logout():
 
 # Helper function to determine what page we're on in order to gray it out
 def _tab(label: str, route: str, is_current: bool):
+    print(app.storage.user.get('reservation', ''))
+    has_reservation = bool(app.storage.user.get('reservation', ''))
+    should_outline = " !outline-2 outline-gray-400" if is_current else ""
+
     # Grays out the current tab while leaving the other to still be navigable
-    if is_current or (route == '/my-trip' and not app.storage.user.get('reservation', '')):# or ui.context.client.page.path == '/help':
+    if is_current or \
+        (route == '/plan-trip' and has_reservation) or \
+        (route == '/my-trip' and not has_reservation):
         return ui.button(label) \
             .props('unelevated no-caps disable') \
-            .classes("px-4 rounded-full !bg-gray-400 !text-gray-600")
+            .classes("px-4 rounded-full !bg-gray-400 !text-gray-600" + should_outline)
 
     return ui.button(label, on_click=lambda: ui.navigate.to(route)) \
         .props('unelevated no-caps') \
-        .classes("px-4 rounded-full !bg-sky-300 !text-gray-900")
+        .classes("px-4 rounded-full !bg-sky-300 !text-gray-900" + should_outline)
 
 # Case that users tries to go to my trip without having already booked a trip
 def no_reservation_dialog():
@@ -57,13 +63,13 @@ def create_header(page_name: str):
                 _tab('Plan Trip', '/plan-trip', is_current=on_plan_trip)
 
                 # Header now prohibits going to my trip page unless a reservation has been done
-                if app.storage.user.get('reservation'):
-                    _tab('My Trip', '/my-trip', is_current=on_my_trip)
-                else:
-                    dialog = no_reservation_dialog()
-                    ui.button('My Trip', on_click=dialog.open) \
-                        .props('unelevated no-caps') \
-                        .classes("px-4 rounded-full !bg-sky-300 !text-gray-900")
+                # if app.storage.user.get('reservation'):
+                _tab('My Trip', '/my-trip', is_current=on_my_trip)
+                # else:
+                #     dialog = no_reservation_dialog()
+                #     ui.button('My Trip', on_click=dialog.open) \
+                #         .props('unelevated no-caps') \
+                #         .classes("px-4 rounded-full !bg-sky-300 !text-gray-900")
 
 
         # Help/Logout

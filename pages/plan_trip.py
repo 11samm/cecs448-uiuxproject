@@ -283,7 +283,7 @@ class PlanTripPage:
         errors = self.validate_form()
         if errors:
             self.show_errors(errors)
-            ui.notify('There are errors with your form', type='warning')
+            ui.notify('There are errors with your form', type='negative')
             return
 
         calculated_state, calculated_shuttle_options = \

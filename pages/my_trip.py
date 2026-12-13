@@ -1,5 +1,6 @@
 from cProfile import label
 
+from dataclasses import asdict
 from nicegui import ui, app
 from components.header import create_header
 from components.trip_map import TripMap
@@ -9,7 +10,6 @@ class MyTripPage:
     def __init__(self)-> None:
         create_header(self.__class__.__name__)
         self.create_content()
-
 
     def create_content(self):
 
@@ -63,6 +63,20 @@ class MyTripPage:
                     ui.button('Get Shuttle Status', on_click=lambda: ui.notify('Get shuttle status (implement later).')) \
                         .classes('w-full text-white')
 
+                    # For switching to alternative shuttle (MIGHT BE MISSING SOMETHING/INCORRECT):
+                    # from datetime import datetime
+                    # new_reservation = Reservation.from_ride(selected_alternative, app.storage.user['trip_details'])
+                    # To change the shuttle id: new_reservation.shuttle = "Shuttle 25A"
+                    # pickup = datetime.strptime(reservation.pickup_time) \
+                    #                       + timedelta(minutes=10) \
+                    # duration = int(ride.trip_time.split()[0])
+                    # new_arrival_time = pickup + timedelta(minutes=duration)
+                    # new_pickup_time = pickup.strftime('%I:%M %p').lstrip('0')
+                    
+                    # new_reservation.pickup_time = new_pickup_time
+                    # new_reservation.arrival_time = new_arrival_time
+                    # app.storage.user['reservation'] = asdict(new_reservation)
+
 
             # TO-DO Map
             # - Show path from current location to pick-up location
@@ -71,3 +85,8 @@ class MyTripPage:
             with ui.card().classes('w-full lg:flex-1 bg-gray-600 items-center'):
                 ui.label('Map').classes('text-xl text-white font-bold')
                 TripMap()
+
+    # Status Update --> Cancel Trip --> Cancel Dialog --> Confirm Cancellation pressed
+    def reset_reservation(self): 
+        app.storage.user['reservation'] = None
+        ui.navigate.to('/plan-trip')
