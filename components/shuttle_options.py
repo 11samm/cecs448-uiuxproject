@@ -17,7 +17,7 @@ class State(Enum):
 #       'accessibility_needs': list[str] 
 #           This list contains 0 or more from the following: 
 #               ['Wheelchair', 'Mobility aid', 'Extra boarding time', 'Service animal']
-def get_shuttle_options(form: dict[str, str | list[str]]) -> tuple[str, list[Ride]]:
+def get_shuttle_options(form: dict[str, str | list[str]]) -> tuple[State, list[Ride]]:
     # Populate rides with mock data based on form selections
     # Hardcoded routes
     calculated_state = State.AVAILABLE
@@ -30,4 +30,4 @@ def get_shuttle_options(form: dict[str, str | list[str]]) -> tuple[str, list[Rid
             "Wheelchair space available"
         )
     ]
-    return calculated_state.value, rides
+    return calculated_state, rides
