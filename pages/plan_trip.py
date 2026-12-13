@@ -213,10 +213,11 @@ class PlanTripPage:
                     on_click=lambda _, stop=stop: self.destination.set_value(stop)
                 )
 
-    def change_destination(self, location: str) -> None:
-        if location is None: return
-
+    def change_destination(self, location: str | None) -> None:
+        # Update the stored destination even when cleared
         self.form['destination'] = location
+        if location is None:
+            return
 
         if location not in app.storage.user['recent_places']:
             app.storage.user['recent_places'].insert(0, location)
