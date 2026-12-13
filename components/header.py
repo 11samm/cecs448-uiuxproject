@@ -16,6 +16,25 @@ def _tab(label: str, route: str, is_current: bool):
         .props('unelevated no-caps') \
         .classes("px-4 rounded-full !bg-sky-300 !text-gray-900")
 
+# Case that users tries to go to my trip without having already booked a trip
+def no_reservation_dialog():
+    with ui.dialog() as dialog:
+        with ui.card().classes('w-full max-w-xl rounded-xl bg-white p-6 gap-4'):
+            with ui.row().classes('items-center gap-2'):
+                ui.icon('info', size='sm')
+                ui.label('No Trip Reserved').classes('text-2xl font-bold')
+
+            ui.label(
+                'You have not reserved a ride yet. '
+                'Plan a trip to see its details here.'
+            ).classes('text-sm text-gray-700')
+
+            with ui.row().classes('w-full justify-center'):
+                ui.button('OK', on_click=dialog.close) \
+                    .props('no-caps unelevated') \
+                    .classes('!bg-gray-800 text-white px-6 rounded-lg')
+    return dialog
+
 def create_header(page_name: str):
 
     # Just better in case we change things later one we don't have to go looking through every use
@@ -36,7 +55,15 @@ def create_header(page_name: str):
             # Main navigation
             with ui.row().classes("items-center gap-4"):
                 _tab('Plan Trip', '/plan-trip', is_current=on_plan_trip)
-                _tab('My Trip', '/my-trip', is_current=on_my_trip)
+
+                # Header now prohibits going to my trip page unless a reservation has been done
+                if app.storage.user.get('reservation'):
+                    _tab('My Trip', '/my-trip', is_current=on_my_trip)
+                else:
+                    dialog = no_reservation_dialog()
+                    ui.button('My Trip', on_click=dialog.open) \
+                        .props('unelevated no-caps') \
+                        .classes("px-4 rounded-full !bg-sky-300 !text-gray-900")
 
 
         # Help/Logout
