@@ -75,8 +75,8 @@ def get_shuttle_options(form: dict[str, str | list[str]]) -> tuple[State, list[R
     # Get the user's trip details
     trip_date = form["trip_date"]
     arrival_time = form["arrival_time"]
-    current_location = form["current_location"]
-    destination = form["destination"]
+    current_location = str(form["current_location"])
+    destination = str(form["destination"])
     accessibility_needs = form["accessibility_needs"]
     # Store matching shuttle rides
     available_rides = []
@@ -96,11 +96,8 @@ def get_shuttle_options(form: dict[str, str | list[str]]) -> tuple[State, list[R
         # Convert the requested arrival time into a datetime
         requested_arrival = datetime.fromisoformat(f"{trip_date}T{arrival_time}")
         # Determine the starting time for the shuttle search
-        if requested_arrival.date() == datetime.now().date():
-            search_time = datetime.now()
-        else:
-            # For future trips, simulate a search 30 minutes before arrival
-            search_time = requested_arrival - timedelta(minutes=30)
+        # Simulate a search 20 minutes before arrival
+        search_time = requested_arrival - timedelta(minutes=20)
 
         # Calculate the shuttle pickup time
         pickup_time = search_time + timedelta(minutes=route["wait_time"])

@@ -7,7 +7,7 @@ def logout():
 # Helper function to determine what page we're on in order to gray it out
 def _tab(label: str, route: str, is_current: bool):
     # Grays out the current tab while leaving the other to still be navigable
-    if is_current:
+    if is_current or (route == '/my-trip' and not app.storage.user.get('reservation', '')):# or ui.context.client.page.path == '/help':
         return ui.button(label) \
             .props('unelevated no-caps disable') \
             .classes("px-4 rounded-full !bg-gray-400 !text-gray-600")
