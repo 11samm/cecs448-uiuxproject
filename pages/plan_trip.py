@@ -1,10 +1,14 @@
+from dataclasses import asdict
 from nicegui import app, ui
+from components.ride_reserved_dialog import RideReservedDialog
 from styles import plan_trip_page_style
 from components.header import create_header
 from components.accessibility_needs_dialog import AccessibilityNeedsDialog
 from components.confirm_trip_dialogs import ConfirmTripDialogs
 from components.shuttle_options import get_shuttle_options
 from components.trip_map import TripMap
+from models.ride import Ride
+from models.reservation import Reservation
 from datetime import date, datetime
 
 class PlanTripPage:
@@ -46,6 +50,7 @@ class PlanTripPage:
                 'accessibility_needs': []
             }
         self.form = app.storage.user['trip_details']
+        self.confirm_trip_dialog = None
         create_header(self.__class__.__name__)
         self.create_content()
 
@@ -265,6 +270,11 @@ class PlanTripPage:
             self.destination.props(add=error_msg)
 
     def search_rides(self):
+        # Clear memory from previous dialogs
+        if self.confirm_trip_dialog is not None:
+            self.confirm_trip_dialog.dialog.delete()
+            self.confirm_trip_dialog = None
+
         errors = self.validate_form()
         if errors:
             self.show_errors(errors)
@@ -285,7 +295,21 @@ class PlanTripPage:
 
         self.confirm_trip_dialog.open()
 
-    def select_ride(self, selected_option):
-        if self.confirm_trip_dialog is not None:
-            self.confirm_trip_dialog.dialog.delete()
-        ui.notify('Reservation submitted (Implement later).')
+    def select_ride(self, selected_ride: Ride):
+        self.reservation = Reservation.from_ride(
+            selected_ride,
+            self.form
+        )
+
+        # Persist reservation across pages
+        app.storage.user['reservation'] = asdict(
+            self.reservation
+        )
+
+        print(app.storage.user['reservation'])
+
+        self.ride_reserved_dialog = RideReservedDialog(
+            reservation=self.reservation
+        )
+
+        self.ride_reserved_dialog.open()
