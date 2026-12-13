@@ -1,18 +1,13 @@
 from nicegui import ui
 from models.ride import Ride
+from components.shuttle_options import State
 
 class ConfirmTripDialogs:
-    LEGAL_STATES = {'available', 'alternative', 'none'}
-
-    def __init__(self, current_location, destination, needs, state, shuttle_options: list[Ride], on_select_ride):
-        if state not in self.LEGAL_STATES:
-            # Should not happen since it's all hardcoded, but just in case
-            raise ValueError("calculated_state must be 'available', 'alternative', or 'none'")
-
+    def __init__(self, current_location, destination, needs, state: State, shuttle_options: list[Ride], on_select_ride):
         self.current_location = current_location
         self.destination = destination
         self.needs = needs
-        self.state = state
+        self.state = state.value
         self.shuttle_options = shuttle_options
         self.on_select_ride = on_select_ride
 
