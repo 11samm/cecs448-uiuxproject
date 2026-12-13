@@ -233,11 +233,16 @@ class PlanTripPage:
         else:
             if date.fromisoformat(self.form['trip_date']) < date.today():
                 errors['trip_date'] = 'Trip date cannot be in the past.'
-        
+
         if not self.form.get('arrival_time'):
             errors['arrival_time'] = "Choose an arrival time"
-        else:
-            if self.form['arrival_time'] < datetime.now().time().isoformat():
+        elif self.form.get('trip_date'):
+            # Combine the selected date and arrival time
+            requested_arrival = datetime.fromisoformat(
+                f"{self.form['trip_date']}T{self.form['arrival_time']}"
+            )
+            # Check if the requested arrival is in the past
+            if requested_arrival < datetime.now():
                 errors['arrival_time'] = 'Arrival time cannot be in the past.'
         
         if not self.form.get('current_location'):
