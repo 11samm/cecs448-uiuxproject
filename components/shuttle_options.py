@@ -1,4 +1,10 @@
 from models.ride import Ride
+from enum import Enum
+
+class State(Enum):
+    AVAILABLE = 'available'
+    ALTERNATIVE = 'alternative'
+    NONE = 'none'
 
 # Given a trip details form containing, calculate shuttle availability 
 #   and a list of available "Ride" objects
@@ -14,7 +20,7 @@ from models.ride import Ride
 def get_shuttle_options(form: dict[str, str | list[str]]) -> tuple[str, list[Ride]]:
     # Populate rides with mock data based on form selections
     # Hardcoded routes
-    calculated_state = 'available'
+    calculated_state = State.AVAILABLE
     rides = [
         Ride(
             "Shuttle 13A",
@@ -24,4 +30,4 @@ def get_shuttle_options(form: dict[str, str | list[str]]) -> tuple[str, list[Rid
             "Wheelchair space available"
         )
     ]
-    return calculated_state, rides
+    return calculated_state.value, rides
