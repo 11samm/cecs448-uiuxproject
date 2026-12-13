@@ -94,7 +94,7 @@ def get_shuttle_options(form: dict[str, str | list[str]]) -> tuple[State, list[R
         if not all(need in route["accessibility"] for need in accessibility_needs):
             continue
         # Convert the requested arrival time into a datetime
-        requested_arrival = datetime.strptime(f"{trip_date} {arrival_time}", "%m/%d/%Y %I:%M %p")
+        requested_arrival = datetime.fromisoformat(f"{trip_date}T{arrival_time}")
         # Calculate the shuttle pickup time
         pickup_time = datetime.now() + timedelta(minutes=route["wait_time"])
         # Use the selected trip date
@@ -104,3 +104,30 @@ def get_shuttle_options(form: dict[str, str | list[str]]) -> tuple[State, list[R
             day=requested_arrival.day)
         # Calculate when the shuttle will reach the destination
         shuttle_arrival = pickup_time + timedelta(minutes=route["trip_time"])
+        # Create a description of supported accessibility needs
+        accommodations = ", ".join(route["accessibility"])
+
+        # Create a Ride object
+        ride = Ride(
+            title=route["title"],
+            pickup_time=pickup_time.strftime("%I:%M %p"),
+            trip_time=f'{route["trip_time"]} minutes',
+            pickup_spot=route["pickup_spot"],
+            accommodations=accommodations
+        )
+        # Check if the shuttle arrives on time
+        if shuttle_arrival <= requested_arrival:
+            available_rides.append(ride)
+        else:
+            alternative_rides.append(ride)
+
+    # Return available rides if any exist
+    if available_rides:
+        return State.AVAILABLE, available_rides
+
+    # Return alternative rides if no rides arrive on time
+    if alternative_rides:
+        return State.ALTERNATIVE, alternative_rides
+
+    # No matching shuttles found
+    return State.NONE, []
