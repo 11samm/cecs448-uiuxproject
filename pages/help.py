@@ -2,6 +2,7 @@ from nicegui import app, ui
 from styles import help_page_style
 from components.header import create_header
 from components.assistance_request_dialogs import AssistanceRequestDialogs
+import random
 
 class HelpPage:
     def __init__(self) -> None:
@@ -21,11 +22,14 @@ class HelpPage:
         if self.selected_issue is None:
             ui.notify('Please select an issue', type='warning')
             return
-        # Display the assistance request dialog
-        self.dialogs.show_agent_connected(
-            self.selected_issue,
-            self.support_method.value
-        )
+        # Simulate agent availability
+        agent_available = random.choice([True, False])
+        # Agent is available
+        if agent_available:
+            self.dialogs.show_agent_connected(self.selected_issue,self.support_method.value)
+        # Agent is unavailable
+        else:
+            self.dialogs.show_failed_connection(self.selected_issue,self.support_method.value)
 
     def __create_content(self):
         ui.add_css(help_page_style)
