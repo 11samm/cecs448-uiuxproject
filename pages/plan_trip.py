@@ -54,7 +54,7 @@ class PlanTripPage:
         create_header(self.__class__.__name__)
         self.create_content()
 
-    def create_content(self):
+    def create_content(self) -> None:
         ui.add_css(plan_trip_page_style)
 
         with ui.row().classes('w-full items-stretch gap-4 flex-col lg:flex-row'):
@@ -175,9 +175,8 @@ class PlanTripPage:
 
         self.results = ui.column().classes('w-full gap-3')
 
-    def update_accessibility_summary(self, selected_needs):
+    def update_accessibility_summary(self, selected_needs: set[str]) -> None:
         self.form['accessibility_needs'] = list(selected_needs)
-        print(app.storage.user['trip_details'])
         self.needs_chips.clear()
 
         def remove_need(need):
@@ -200,12 +199,12 @@ class PlanTripPage:
                 on_click=self.accessibility_dialog.open
             ).props('outline rounded').classes("!bg-white")
 
-    def use_my_location(self):
+    def use_my_location(self) -> None:
         self.current_location.set_value("The Outpost Grill")
         ui.notify('Looking up your location…')
 
     @ui.refreshable_method
-    def places_chips(self):
+    def places_chips(self) -> None:
         with ui.row().classes('gap-0'):
             for stop in app.storage.user['recent_places']:
                 ui.chip(
@@ -214,7 +213,7 @@ class PlanTripPage:
                     on_click=lambda _, stop=stop: self.destination.set_value(stop)
                 )
 
-    def change_destination(self, location):
+    def change_destination(self, location: str) -> None:
         if location is None: return
 
         self.form['destination'] = location
@@ -226,7 +225,7 @@ class PlanTripPage:
 
         self.places_chips.refresh()
 
-    def validate_form(self):
+    def validate_form(self) -> dict[str, str]:
         errors = {}
         if not self.form.get('trip_date'):
             errors['trip_date'] = "Choose a trip date"
@@ -251,10 +250,10 @@ class PlanTripPage:
 
         return errors
 
-    def error_message(self, msg):
+    def error_message(self, msg: str) -> str:
         return f'error error-message="{msg}"'
 
-    def show_errors(self, errors):
+    def show_errors(self, errors: dict[str, str]) -> None:
         print(errors)
         if errors.get('trip_date'):
             error_msg = f'error error-message="{errors['trip_date']}"'
@@ -269,7 +268,7 @@ class PlanTripPage:
             error_msg = f'error error-message="{errors['destination']}"'
             self.destination.props(add=error_msg)
 
-    def search_rides(self):
+    def search_rides(self) -> None:
         # Clear memory from previous dialogs
         if self.confirm_trip_dialog is not None:
             self.confirm_trip_dialog.dialog.delete()
@@ -295,7 +294,7 @@ class PlanTripPage:
 
         self.confirm_trip_dialog.open()
 
-    def select_ride(self, selected_ride: Ride):
+    def select_ride(self, selected_ride: Ride) -> None:
         self.reservation = Reservation.from_ride(
             selected_ride,
             self.form
