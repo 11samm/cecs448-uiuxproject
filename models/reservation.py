@@ -25,6 +25,7 @@ class Reservation:
         duration = int(ride.trip_time.split()[0])
         arrival = pickup + timedelta(minutes=duration)
 
+        # TODO: Populate "Boarding" based on form['accessibility_needs']
         return cls(
             shuttle=ride.title,
             trip_date=form['trip_date'],
