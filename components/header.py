@@ -4,39 +4,51 @@ def logout():
     app.storage.user.clear()
     ui.navigate.to('/login')
 
+# Helper function to determine what page we're on in order to gray it out
+def _tab(label: str, route: str, is_current: bool):
+    # Grays out the current tab while leaving the other to still be navigable
+    if is_current:
+        return ui.button(label) \
+            .props('unelevated no-caps disable') \
+            .classes("px-4 rounded-full !bg-gray-400 !text-gray-600")
+
+    return ui.button(label, on_click=lambda: ui.navigate.to(route)) \
+        .props('unelevated no-caps') \
+        .classes("px-4 rounded-full !bg-sky-300 !text-gray-900")
+
 def create_header(page_name: str):
+
+    # Just better in case we change things later one we don't have to go looking through every use
+    on_plan_trip = page_name == 'PlanTripPage'
+    on_my_trip = page_name == 'MyTripPage'
+
     username = app.storage.user.get('username')
 
     with ui.header(elevated=True).classes('flex justify-around items-center px-16 py-4 text-gray-900 bg-violet-300'):
         # App "logo"
-        with ui.row().classes('flex-1 justify-start'):
+        with ui.row().classes('flex-1 justify-start items-center'):
             ui.icon("departure_board", size="xl")
 
         # App name and navigation/process hierarchy
-        with ui.column().classes('shrink-0 items-center header-card !rounded-xl !bg-slate-500 shadow-xl/50'):
-            ui.label('SoloTranspo').classes('text-2xl font-bold')
+        with ui.column().classes('shrink-0 items-center gap-2'):
+            ui.label('SoloTranspo').classes('text-5xl font-bold')
 
             # Main navigation
-            with ui.row().classes('items-center justify-center gap-4 w-full'):
-                if page_name == "PlanTripPage":
-                    with ui.card().classes("px-4 rounded-full bg-sky-300 items-center"): ui.label('Plan Trip')
-                    with ui.card().classes("px-4 rounded-full bg-gray-500 items-center"): ui.label('My Trip')
-                elif page_name == "MyTripPage":
-                    with ui.card().classes("px-4 rounded-full bg-gray-500 items-center"): ui.label('Plan Trip')
-                    with ui.card().classes("px-4 rounded-full bg-sky-300 items-center"): ui.label('My Trip')
-                elif page_name == "HelpPage":
-                    with ui.card().classes("px-4 rounded-full bg-sky-300 items-center w-full"): ui.label('Help')
-                else:
-                    ui.label(f'Header passed unexpected value: {page_name}')
+            with ui.row().classes("items-center gap-4"):
+                _tab('Plan Trip', '/plan-trip', is_current=on_plan_trip)
+                _tab('My Trip', '/my-trip', is_current=on_my_trip)
 
 
         # Help/Logout
         with ui.row().classes('flex-1 justify-end items-center gap-2'):
+            # I do not believe there is a reason that help button should disappear, keeping in case...
             # Help or Return Home button
-            if page_name == "PlanTripPage":
-                ui.button('Help', on_click=lambda: ui.navigate.to('/help')).classes("px-4 rounded-full")
-            else:
-                ui.button('Return', on_click=lambda: ui.navigate.back()).classes("px-4 rounded-full")
+            # if page_name == "PlanTripPage":
+            #     ui.button('Help', on_click=lambda: ui.navigate.to('/help')).classes("px-4 rounded-full")
+            # else:
+            #     ui.button('Return', on_click=lambda: ui.navigate.back()).classes("px-4 rounded-full")
+
+            ui.button('Help', on_click=lambda: ui.navigate.to('/help')).classes("px-4 rounded-full")
 
             if username:
                 # User icon/name and Log Out button

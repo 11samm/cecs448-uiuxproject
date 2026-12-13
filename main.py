@@ -2,7 +2,7 @@ import os
 from dotenv import load_dotenv
 from nicegui import app, ui
 from styles import global_style
-from pages import login, plan_trip, help
+from pages import login, plan_trip, help, my_trip
 
 app.add_static_files('/static', 'static')
 
@@ -20,7 +20,7 @@ def plan_trip_page():
 
 @ui.page('/my-trip')
 def my_trip_page():
-    pass
+    my_trip.MyTripPage()
 
 @ui.page('/')
 def home_page():
