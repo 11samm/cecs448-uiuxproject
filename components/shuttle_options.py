@@ -95,13 +95,15 @@ def get_shuttle_options(form: dict[str, str | list[str]]) -> tuple[State, list[R
             continue
         # Convert the requested arrival time into a datetime
         requested_arrival = datetime.fromisoformat(f"{trip_date}T{arrival_time}")
+        # Determine the starting time for the shuttle search
+        if requested_arrival.date() == datetime.now().date():
+            search_time = datetime.now()
+        else:
+            # For future trips, simulate a search 30 minutes before arrival
+            search_time = requested_arrival - timedelta(minutes=30)
+
         # Calculate the shuttle pickup time
-        pickup_time = datetime.now() + timedelta(minutes=route["wait_time"])
-        # Use the selected trip date
-        pickup_time = pickup_time.replace(
-            year=requested_arrival.year,
-            month=requested_arrival.month,
-            day=requested_arrival.day)
+        pickup_time = search_time + timedelta(minutes=route["wait_time"])
         # Calculate when the shuttle will reach the destination
         shuttle_arrival = pickup_time + timedelta(minutes=route["trip_time"])
         # Create a description of supported accessibility needs
