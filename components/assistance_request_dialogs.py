@@ -157,7 +157,7 @@ class AssistanceRequestDialogs:
                     ui.button('OK', on_click=dialog.close)
         dialog.open()
 
-        # Submit the selected fallback
+    # Submit the selected fallback
     def _submit_fallback(self, dialog, issue, support):
 
         # Make sure a fallback has been selected

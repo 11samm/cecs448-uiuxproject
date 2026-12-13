@@ -35,9 +35,7 @@ class HelpPage:
         ui.add_css(help_page_style)
 
         # Main assistance card
-        with ui.card().classes(
-            'w-full items-center rounded-xl p-8 gap-4'
-        ):
+        with ui.card().classes('w-[95%] self-center items-center rounded-lg p-8 gap-4 mt-4 bg-gray-300'):
             # Page title
             ui.label('Request Assistance').classes(
                 'text-3xl font-bold'
@@ -49,14 +47,13 @@ class HelpPage:
             ).classes('text-lg text-gray-600 text-center')
 
             # Issue selection
-            self.issue_button = ui.button(
-                'Select Issue',
-                icon='expand_more',
-                on_click=self.dialogs.open_issue_dialog ).classes('w-72')
+            self.issue_button = ui.button('Select Issue',on_click=self.dialogs.open_issue_dialog
+            ).props('outline no-caps icon-right=expand_more align=between color=grey-7'
+            ).classes('w-72 h-14 bg-white rounded-md text-black font-normal').style('color: #212121 !important;')
 
             # Support method selection
             self.support_method = ui.select(['Physical Support', 'Virtual Support'], value='Physical Support'
-            ).props('outlined').classes('w-72')
+            ).props('outlined').classes('w-72 bg-white rounded-md')
 
             # Space between selections and confirm button
             ui.space().classes('h-20')
