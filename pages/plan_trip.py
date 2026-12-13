@@ -1,5 +1,6 @@
 from dataclasses import asdict
 from nicegui import app, ui
+from components.ride_reserved_dialog import RideReservedDialog
 from styles import plan_trip_page_style
 from components.header import create_header
 from components.accessibility_needs_dialog import AccessibilityNeedsDialog
@@ -49,6 +50,7 @@ class PlanTripPage:
                 'accessibility_needs': []
             }
         self.form = app.storage.user['trip_details']
+        self.confirm_trip_dialog = None
         create_header(self.__class__.__name__)
         self.create_content()
 
@@ -268,6 +270,11 @@ class PlanTripPage:
             self.destination.props(add=error_msg)
 
     def search_rides(self):
+        # Clear memory from previous dialogs
+        if self.confirm_trip_dialog is not None:
+            self.confirm_trip_dialog.dialog.delete()
+            self.confirm_trip_dialog = None
+
         errors = self.validate_form()
         if errors:
             self.show_errors(errors)
@@ -301,13 +308,8 @@ class PlanTripPage:
 
         print(app.storage.user['reservation'])
 
-        if self.confirm_trip_dialog is not None:
-            self.confirm_trip_dialog.dialog.delete()
-            self.confirm_trip_dialog = None
-        # ui.notify('Reservation submitted (Implement later).')
+        self.ride_reserved_dialog = RideReservedDialog(
+            reservation=self.reservation
+        )
 
-        # self.ride_reserved_dialog = RideReservedDialog(
-        #     reservation=self.reservation
-        # )
-
-        # self.ride_reserved_dialog.open()
+        self.ride_reserved_dialog.open()
