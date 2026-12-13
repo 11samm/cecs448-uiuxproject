@@ -123,7 +123,7 @@ class ConfirmTripDialogs:
 
     def request_assistance(self):
         self.dialog.close()
-        ui.notify('Request assistance (implement later)')
+        ui.navigate.to('/help')
 
     def open(self):
         self.dialog.open()
