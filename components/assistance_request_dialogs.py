@@ -8,7 +8,7 @@ class AssistanceRequestDialogs:
 
     # Create the fallback selection dialog
     def _build_fallback_dialog(self):
-        with ui.dialog() as self.fallback_dialog:
+        with ui.dialog().props('persistent') as self.fallback_dialog:
             with ui.card().classes('w-80 rounded-xl p-5'):
                 ui.label('Fallbacks').classes('text-xl font-bold self-center')
                 ui.label('Select fallback option').classes('text-sm text-gray-600')
@@ -42,7 +42,7 @@ class AssistanceRequestDialogs:
 
     # Display a successful assistance request
     def show_agent_connected(self, issue, support):
-        with ui.dialog() as dialog:
+        with ui.dialog().props('persistent') as dialog:
             with ui.card().classes('w-full max-w-lg rounded-xl p-5'):
                 # Dialog title
                 ui.label('Assistance Request - Connected to Agent').classes('text-xl font-bold')
@@ -52,6 +52,8 @@ class AssistanceRequestDialogs:
 
                 # Agent status
                 with ui.card().classes('w-full bg-gray-100'):
+                    ui.label("(The functionality of agent communication is out of scope for this assignment)")
+
                     ui.label('Agent Connected').classes('font-bold')
                     ui.label('A staff member is on the way')
                     ui.label('ETA: 5 minutes')
@@ -64,7 +66,7 @@ class AssistanceRequestDialogs:
     # Display a failed assistance request
     def show_failed_connection(self, issue, support):
         self.selected_fallback = None
-        with ui.dialog() as dialog:
+        with ui.dialog().props('persistent') as dialog:
             with ui.card().classes('w-full max-w-lg rounded-xl p-5'):
                 # Dialog title
                 ui.label('Assistance Request - Failed to Connect'
@@ -83,6 +85,7 @@ class AssistanceRequestDialogs:
 
                 # Confirm button
                 with ui.row().classes('w-full justify-end'):
+                    ui.label("(The functionality of fallback options is out of scope for this assignment)")
                     ui.button('Confirm',on_click=lambda: self._submit_fallback(
                             dialog, issue, support
                         )
@@ -92,7 +95,7 @@ class AssistanceRequestDialogs:
 
     # Create the issue selection dialog
     def _build_issue_dialog(self):
-        with ui.dialog() as self.issue_dialog:
+        with ui.dialog().props('persistent') as self.issue_dialog:
             with ui.card().classes('w-80 rounded-xl p-5'):
                 ui.label('Issues').classes( 'text-xl font-bold self-center')
                 ui.label('Select impacting issue').classes( 'text-sm text-gray-600')
@@ -138,7 +141,7 @@ class AssistanceRequestDialogs:
             message = 'Nearby shuttle stops are available'
             eta = 'Check the campus map'
 
-        with ui.dialog() as dialog:
+        with ui.dialog().props('persistent') as dialog:
             with ui.card().classes('w-full max-w-lg rounded-xl p-5'):
                 # Dialog title
                 ui.label('Assistance Request - Fallback Option').classes('text-xl font-bold')
