@@ -1,9 +1,11 @@
 from nicegui import ui
 class AssistanceRequestDialogs:
-    def __init__(self, on_select_issue):
+    def __init__(self, on_select_issue, on_select_support_method):
         self.on_select_issue = on_select_issue
+        self.on_select_support_method = on_select_support_method
         self.selected_fallback = None
         self._build_issue_dialog()
+        self._build_support_dialog()
         self._build_fallback_dialog()
 
     # Create the fallback selection dialog
@@ -83,9 +85,10 @@ class AssistanceRequestDialogs:
                     self.fallback_button = ui.button('Select Fallback',
                         icon='expand_more',on_click=self.open_fallback_dialog)
 
+                ui.label("(The functionality of fallback options is out of scope for this assignment)")
+                                    
                 # Confirm button
                 with ui.row().classes('w-full justify-end'):
-                    ui.label("(The functionality of fallback options is out of scope for this assignment)")
                     ui.button('Confirm',on_click=lambda: self._submit_fallback(
                             dialog, issue, support
                         )
@@ -110,6 +113,24 @@ class AssistanceRequestDialogs:
                 with ui.row().classes('w-full justify-end'):
                     ui.button('Cancel',on_click=self.issue_dialog.close).props('flat')
                     ui.button('Confirm',on_click=self._confirm_issue)
+    
+    # Create the support method selection dialog
+    def _build_support_dialog(self):
+        with ui.dialog().props('persistent') as self.support_dialog:
+            with ui.card().classes('w-80 rounded-xl p-5'):
+                ui.label('Support method').classes( 'text-xl font-bold self-center')
+                ui.label('Select desired method of support').classes( 'text-sm text-gray-600')
+
+                # Available issues
+                self.support_options = ui.radio([
+                    'Physical Support',
+                    'Virtual Support']).classes('w-full')
+
+                # Dialog buttons
+                with ui.row().classes('w-full justify-end'):
+                    ui.button('Cancel',on_click=self.support_dialog.close).props('flat')
+                    ui.button('Confirm',on_click=self._confirm_support_method)
+
     # Confirm the selected issue
     def _confirm_issue(self):
         if self.issue_options.value is None:
@@ -121,6 +142,18 @@ class AssistanceRequestDialogs:
     # Open the issue selection dialog
     def open_issue_dialog(self):
         self.issue_dialog.open()
+
+        # Confirm the selected issue
+    def _confirm_support_method(self):
+        if self.support_options.value is None:
+            ui.notify('Please select an issue', type='warning')
+            return
+        self.on_select_support_method(self.support_options.value)
+        self.support_dialog.close()
+
+    # Open the issue selection dialog
+    def open_support_dialog(self):
+        self.support_dialog.open()
 
     # Display the selected fallback result
     def show_fallback_confirmation(self, issue, support, fallback):
