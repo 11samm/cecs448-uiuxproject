@@ -229,13 +229,12 @@ class PlanTripPage:
     def validate_form(self) -> dict[str, str]:
         errors = {}
         if not self.form.get('trip_date'):
-            errors['trip_date'] = "Choose a trip date"
-        else:
-            if date.fromisoformat(self.form['trip_date']) < date.today():
-                errors['trip_date'] = 'Trip date cannot be in the past.'
+            errors['trip_date'] = "Trip date is missing."
+        elif date.fromisoformat(self.form['trip_date']) < date.today():
+            errors['trip_date'] = 'Trip date cannot be in the past.'
 
         if not self.form.get('arrival_time'):
-            errors['arrival_time'] = "Choose an arrival time"
+            errors['arrival_time'] = "Arrival time is missing."
         elif self.form.get('trip_date'):
             # Combine the selected date and arrival time
             requested_arrival = datetime.fromisoformat(
@@ -246,13 +245,12 @@ class PlanTripPage:
                 errors['arrival_time'] = 'Arrival time cannot be in the past.'
         
         if not self.form.get('current_location'):
-            errors['current_location'] = "Enter your starting location"
+            errors['current_location'] = "Starting location is missing."
 
         if not self.form.get('destination'):
-            errors['destination'] = "Choose a starting point and destination."
-        else:
-            if self.form.get('current_location', '') == self.form.get('destination'):
-                errors['destination'] = "Choose a destination different from starting location"
+            errors['destination'] = "Destination is missing."
+        elif self.form.get('current_location', '') == self.form.get('destination'):
+            errors['destination'] = "Destination must be different from starting location."
 
         return errors
 
