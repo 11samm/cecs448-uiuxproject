@@ -6,7 +6,6 @@ def logout():
 
 # Helper function to determine what page we're on in order to gray it out
 def _tab(label: str, route: str, is_current: bool):
-    print(app.storage.user.get('reservation', ''))
     has_reservation = bool(app.storage.user.get('reservation', ''))
     should_outline = " !outline-2 outline-gray-400" if is_current else ""
 
@@ -81,7 +80,9 @@ def create_header(page_name: str):
             # else:
             #     ui.button('Return', on_click=lambda: ui.navigate.back()).classes("px-4 rounded-full")
 
-            ui.button('Help', on_click=lambda: ui.navigate.to('/help')).classes("px-4 rounded-full")
+            # ui.button('Help', on_click=lambda: ui.navigate.to('/help')).classes("px-4 rounded-full")
+            on_help_page = page_name == 'HelpPage'
+            _tab('Help', '/help', on_help_page)
 
             if username:
                 # User icon/name and Log Out button

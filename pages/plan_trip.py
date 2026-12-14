@@ -164,7 +164,7 @@ class PlanTripPage:
                         self.places_chips()
 
                 ui.button(
-                    text='Confirm Trip',
+                    text='Find Rides',
                     on_click=self.search_rides,
                 ).classes('w-full')
 
