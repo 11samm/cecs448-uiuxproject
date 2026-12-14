@@ -22,23 +22,23 @@ def _tab(label: str, route: str, is_current: bool):
         .classes("px-4 rounded-full !bg-sky-300 !text-gray-900" + should_outline)
 
 # Case that users tries to go to my trip without having already booked a trip
-def no_reservation_dialog():
-    with ui.dialog() as dialog:
-        with ui.card().classes('w-full max-w-xl rounded-xl bg-white p-6 gap-4'):
-            with ui.row().classes('items-center gap-2'):
-                ui.icon('info', size='sm')
-                ui.label('No Trip Reserved').classes('text-2xl font-bold')
+# def no_reservation_dialog():
+#     with ui.dialog() as dialog:
+#         with ui.card().classes('w-full max-w-xl rounded-xl bg-white p-6 gap-4'):
+#             with ui.row().classes('items-center gap-2'):
+#                 ui.icon('info', size='sm')
+#                 ui.label('No Trip Reserved').classes('text-2xl font-bold')
 
-            ui.label(
-                'You have not reserved a ride yet. '
-                'Plan a trip to see its details here.'
-            ).classes('text-sm text-gray-700')
+#             ui.label(
+#                 'You have not reserved a ride yet. '
+#                 'Plan a trip to see its details here.'
+#             ).classes('text-sm text-gray-700')
 
-            with ui.row().classes('w-full justify-center'):
-                ui.button('OK', on_click=dialog.close) \
-                    .props('no-caps unelevated') \
-                    .classes('!bg-gray-800 text-white px-6 rounded-lg')
-    return dialog
+#             with ui.row().classes('w-full justify-center'):
+#                 ui.button('OK', on_click=dialog.close) \
+#                     .props('no-caps unelevated') \
+#                     .classes('!bg-gray-800 text-white px-6 rounded-lg')
+#     return dialog
 
 def create_header(page_name: str):
 

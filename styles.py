@@ -1,4 +1,15 @@
 global_style = '''
+.keyboard-focus:focus-visible,
+button:focus-visible,
+[tabindex="0"]:focus-visible,
+[role="checkbox"]:focus-visible,
+[role="radio"]:focus-visible {
+    outline: 3px solid #2563eb !important;
+    outline-offset: 3px;
+}
+'''
+
+login_page_style = '''
 .header-card {
     # min-height: 100px;
     display: flex;
@@ -9,9 +20,7 @@ global_style = '''
     padding: 5px 10px 5px 10px;
     gap: 5px;
 }
-'''
 
-login_page_style = '''
 .login-page {
     min-width: 75%; 
     align-items: stretch; 
@@ -51,6 +60,10 @@ plan_trip_page_style = '''
     background: white;
     border-radius: 6px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+}
+
+.ride-card:focus-visible {
+    box-shadow: 0 0 0 3px #2563eb !important;
 }
 '''
 

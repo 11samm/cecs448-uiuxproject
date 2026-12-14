@@ -94,6 +94,8 @@ class PlanTripPage:
                             on_click=self.accessibility_dialog.open
                         ).props('outline rounded').classes("!bg-white")
 
+                    self.update_accessibility_summary(self.form['accessibility_needs'])
+
                 ui.label("(Use My Location simulates a location feature and always returns 'The Outpost Grill')")
                 # Current Location
                 with ui.column().classes('w-full gap-1'):
@@ -206,8 +208,12 @@ class PlanTripPage:
 
     @ui.refreshable_method
     def places_chips(self) -> None:
+        recent_places = app.storage.user['recent_places']
+        if len(recent_places) == 0:
+            ui.label("No destinations have been recently selected.").classes("text-xs text-gray-600")
+
         with ui.row().classes('gap-0'):
-            for stop in app.storage.user['recent_places']:
+            for stop in recent_places:
                 ui.chip(
                     text=stop, 
                     color="white", 
@@ -259,7 +265,6 @@ class PlanTripPage:
         return f'error error-message="{msg}"'
 
     def show_errors(self, errors: dict[str, str]) -> None:
-        print(errors)
         if errors.get('trip_date'):
             error_msg = f'error error-message="{errors['trip_date']}"'
             self.trip_date.props(add=error_msg)

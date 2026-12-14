@@ -35,5 +35,5 @@ def home_page():
 
 if __name__ in ["__main__", "__mp_main__"]:
     load_dotenv()
-    ui.run(title='SoloTranspo', storage_secret=os.getenv('STO_SECRET'))
     ui.add_css(global_style, shared=True)
+    ui.run(title='SoloTranspo', storage_secret=os.getenv('STO_SECRET'))
