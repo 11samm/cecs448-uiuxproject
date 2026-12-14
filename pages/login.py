@@ -35,7 +35,8 @@ class LoginPage:
                 ui.label('SoloTranspo').classes('text-4xl')
 
             with ui.card(align_items="center").classes('login-card'):
-                ui.label('Log In').classes('text-2xl font-bold')
+                ui.label('Log In').classes('text-2xl font-bold')                
+                ui.label("(The functionality of authentication is out of scope for this assignment; any credentials will suffice)")
 
                 self.username = ui.input(
                             label='Username',
@@ -50,6 +51,7 @@ class LoginPage:
                         ).props('outlined')
 
                 ui.button('Log In', on_click=self.__log_in).classes('login-button text-3xl shadow-lg/30')
+                ui.label("(The functionality of account creation is out of scope for this assignment)")
                 ui.button('Create Account', on_click=self.__create_account).classes('create-button !bg-slate-500 shadow-lg/30')
 
             with ui.card(align_items="center").classes('login-card'):

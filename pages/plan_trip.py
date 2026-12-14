@@ -94,6 +94,9 @@ class PlanTripPage:
                             on_click=self.accessibility_dialog.open
                         ).props('outline rounded').classes("!bg-white")
 
+                    self.update_accessibility_summary(self.form['accessibility_needs'])
+
+                ui.label("(Use My Location simulates a location feature and always returns 'The Outpost Grill')")
                 # Current Location
                 with ui.column().classes('w-full gap-1'):
                     ui.label('Current Location').classes('text-xs font-bold')
@@ -163,7 +166,7 @@ class PlanTripPage:
                         self.places_chips()
 
                 ui.button(
-                    text='Confirm Trip',
+                    text='Find Rides',
                     on_click=self.search_rides,
                 ).classes('w-full')
 
@@ -205,8 +208,12 @@ class PlanTripPage:
 
     @ui.refreshable_method
     def places_chips(self) -> None:
+        recent_places = app.storage.user['recent_places']
+        if len(recent_places) == 0:
+            ui.label("No destinations have been recently selected.").classes("text-xs text-gray-600")
+
         with ui.row().classes('gap-0'):
-            for stop in app.storage.user['recent_places']:
+            for stop in recent_places:
                 ui.chip(
                     text=stop, 
                     color="white", 
@@ -229,13 +236,12 @@ class PlanTripPage:
     def validate_form(self) -> dict[str, str]:
         errors = {}
         if not self.form.get('trip_date'):
-            errors['trip_date'] = "Choose a trip date"
-        else:
-            if date.fromisoformat(self.form['trip_date']) < date.today():
-                errors['trip_date'] = 'Trip date cannot be in the past.'
+            errors['trip_date'] = "Trip date is missing."
+        elif date.fromisoformat(self.form['trip_date']) < date.today():
+            errors['trip_date'] = 'Trip date cannot be in the past.'
 
         if not self.form.get('arrival_time'):
-            errors['arrival_time'] = "Choose an arrival time"
+            errors['arrival_time'] = "Arrival time is missing."
         elif self.form.get('trip_date'):
             # Combine the selected date and arrival time
             requested_arrival = datetime.fromisoformat(
@@ -246,13 +252,12 @@ class PlanTripPage:
                 errors['arrival_time'] = 'Arrival time cannot be in the past.'
         
         if not self.form.get('current_location'):
-            errors['current_location'] = "Enter your starting location"
+            errors['current_location'] = "Starting location is missing."
 
         if not self.form.get('destination'):
-            errors['destination'] = "Choose a starting point and destination."
-        else:
-            if self.form.get('current_location', '') == self.form.get('destination'):
-                errors['destination'] = "Choose a destination different from starting location"
+            errors['destination'] = "Destination is missing."
+        elif self.form.get('current_location', '') == self.form.get('destination'):
+            errors['destination'] = "Destination must be different from starting location."
 
         return errors
 
@@ -260,7 +265,6 @@ class PlanTripPage:
         return f'error error-message="{msg}"'
 
     def show_errors(self, errors: dict[str, str]) -> None:
-        print(errors)
         if errors.get('trip_date'):
             error_msg = f'error error-message="{errors['trip_date']}"'
             self.trip_date.props(add=error_msg)

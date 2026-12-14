@@ -47,7 +47,7 @@ class ConfirmTripDialogs:
 
     def _build_alternative_dialog(self):
         self._notice(
-            'No shuttle matches the selected needs at your chosen time.',
+            'All shuttles matching the selected needs arrive later than the desired arrival time.',
             icon='warning',
             color='amber',
         )
@@ -82,7 +82,9 @@ class ConfirmTripDialogs:
             ui.label(message).classes('text-sm')
 
     def _ride_card(self, option: Ride):
-        with ui.card().classes('w-full bg-gray-200 gap-1 cursor-pointer outline-2 outline-transparent') as card:
+        with ui.card() \
+            .classes('w-full bg-gray-200 gap-1 cursor-pointer outline-2 outline-transparent ride-card') \
+            .props('tabindex=0 role=button aria-pressed=false') as card:
             with ui.row().classes('w-full items-center justify-between'):
                 ui.label(option.title).classes('font-semibold')
                 badge = ui.badge('✔ Selected', color='green')
@@ -95,6 +97,9 @@ class ConfirmTripDialogs:
 
         self.ride_cards.append((option, card, badge))
         card.on('click', lambda: self._set_selected_ride(option))
+        # Keyboard selection
+        card.on('keydown.enter.prevent', lambda: self._set_selected_ride(option))
+        card.on('keydown.space.prevent', lambda: self._set_selected_ride(option))
 
     def _set_selected_ride(self, selected_ride: Ride):
         self.selected_ride = selected_ride
@@ -103,6 +108,10 @@ class ConfirmTripDialogs:
             selected = ride is selected_ride
 
             badge.set_visibility(selected)
+
+            card.props(
+                add=f'aria-pressed={str(selected).lower()}'
+            )
 
             card.classes(
                 add='outline-gray-800' if selected else 'outline-transparent',

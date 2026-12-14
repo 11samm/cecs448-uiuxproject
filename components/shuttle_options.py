@@ -27,7 +27,7 @@ SHUTTLE_ROUTES = [
         "pickup_spot": "The Outpost Grill",
         "destination": "Library",
         "trip_time": 15,
-        "wait_time": 10,
+        "wait_time": 2,
         "accessibility": [
             "Wheelchair",
             "Mobility aid",

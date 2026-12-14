@@ -21,7 +21,8 @@ class AccessibilityNeedsDialog:
                 ui.label('Select Accessibility Needs').classes('w-full text-center font-bold')
 
                 self.search = ui.input(
-                    placeholder='Search for accessibility needs',
+                    label='Search accessibility needs',
+                    placeholder='Enter an accessibility need',
                     on_change=self.__update_shown_options,
                 ).props('outlined dense').classes('w-full')
 
@@ -55,18 +56,26 @@ class AccessibilityNeedsDialog:
                 ui.label('No matching needs.').classes('text-gray-500 p-2')
 
             for name, description in matches:
-                with ui.row().classes('w-full items-start gap-2 py-2'):
+                with ui.column().classes('w-full gap-0'):
                     ui.checkbox(
+                        text=name,
                         value=name in self.draft,
-                        # Added item=name parameter to properly create closure for callback
                         on_change=lambda e, item=name: toggle_selection(item, e.value)
-                    )
+                    ).classes('font-semibold keyboard-focus')
 
-                    with ui.column().classes('gap-0'):
-                        ui.label(name).classes('font-semibold')
-                        ui.label(description).classes(
-                            'text-sm text-gray-500'
-                        )
+                    ui.label(description).classes('text-sm text-gray-500 pl-10')
+                # with ui.row().classes('w-full items-start gap-2 py-2'):
+                #     ui.checkbox(
+                #         value=name in self.draft,
+                #         # Added item=name parameter to properly create closure for callback
+                #         on_change=lambda e, item=name: toggle_selection(item, e.value)
+                #     )
+
+                #     with ui.column().classes('gap-0'):
+                #         ui.label(name).classes('font-semibold')
+                #         ui.label(description).classes(
+                #             'text-sm text-gray-500'
+                #         )
 
     # Called from *outside* by PlanTrip ('+ Add Accessibility Need' button)
     # Allows us to reopen dialog without having to reinitialize
