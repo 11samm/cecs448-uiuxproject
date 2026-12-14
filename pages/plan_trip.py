@@ -94,6 +94,7 @@ class PlanTripPage:
                             on_click=self.accessibility_dialog.open
                         ).props('outline rounded').classes("!bg-white")
 
+                ui.label("(Use My Location simulates a location feature and always returns 'The Outpost Grill')")
                 # Current Location
                 with ui.column().classes('w-full gap-1'):
                     ui.label('Current Location').classes('text-xs font-bold')
