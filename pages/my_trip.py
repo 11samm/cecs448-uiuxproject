@@ -1,17 +1,27 @@
+from datetime import datetime
 from cProfile import label
 
 from nicegui import ui, app
 from components.header import create_header
 from components.trip_map import TripMap
 
+# 1 second * DEMO_SPEED = time speed, so with 60 it means 1 second = 1 min
+DEMO_SPEED = 60
+
 class MyTripPage:
 
     def __init__(self)-> None:
         create_header(self.__class__.__name__)
+        self.reservation = app.storage.user.get('reservation')
+
+        # Remember when My Trip was first opened for this reservation, so leaving and returning doesn't restart the ETA
+        self.reservation.setdefault('eta_start', datetime.now().isoformat())
+        self.page_opened = datetime.fromisoformat(self.reservation['eta_start'])
+
         self.create_content()
 
-
     def create_content(self):
+        res = self.reservation
 
         with ui.row().classes('w-full items-stretch gap-4 flex-col lg:flex-row'):
 
@@ -32,10 +42,14 @@ class MyTripPage:
                     # Show status and ETA
                     with ui.row().classes('w-full justify-between items-center'):
                         ui.label('Shuttle on the way.').classes('bg-gray-600 text-white text-sm px-3 py-1')
-                        # this is a placeholder, we need to find out how the minutes are chosen,
-                        # If we make sure that all suggested trips take between 10-20 mins, then I can
-                        # make it so that every minute is 1 second that way we can see everything in action
-                        ui.label('ETA: [-- min]').classes('text-2xl font-bold')
+
+                        # Minutes in large text, arrival time next to it in smaller text
+                        with ui.row().classes('items-baseline gap-2'):
+                            self.eta_label = ui.label().classes('text-2xl font-bold')
+                            ui.label(f"({res['arrival_time']})").classes('text-sm text-gray-600')
+
+                        self.update_eta() # Fill in the value right away
+                        ui.timer(max(1, 30 / DEMO_SPEED), self.update_eta) # Then refresh (every second at DEMO_SPEED = 60)
 
                     # Shows the users the Shuttle ID
                     with ui.card().classes('w-full bg-transparent border-2 border-gray-600 rounded-lg').props('flat'):
@@ -71,3 +85,19 @@ class MyTripPage:
             with ui.card().classes('w-full lg:flex-1 bg-gray-600 items-center'):
                 ui.label('Map').classes('text-xl text-white font-bold')
                 TripMap()
+
+    def minutes_until_arrival(self) -> int:
+        # Minutes between the simulated time and the reserved arrival time (never below 0)
+        res = self.reservation
+        arrival = datetime.strptime(
+            f"{res['trip_date']} {res['arrival_time']}",
+            "%Y-%m-%d %I:%M %p"
+        )
+        # Real time since the page opened, multiplied by DEMO_SPEED
+        elapsed = (datetime.now() - self.page_opened) * DEMO_SPEED
+        simulated_now = self.page_opened + elapsed
+        return max(0, int((arrival - simulated_now).total_seconds() // 60))
+
+    def update_eta(self) -> None:
+        # Called by the timer to refresh the ETA text
+        self.eta_label.set_text(f"ETA: {self.minutes_until_arrival()} min")
