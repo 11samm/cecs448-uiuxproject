@@ -19,11 +19,11 @@ STOPS = {
 }
 
 class TripMap:
-    def __init__(self, start=None, destination=None, pickup=None):
+    def __init__(self, start=None, destination=None, pickup=None, shuttle=None):
         self.map = ui.html(sanitize=False).classes('w-full max-w-[520px]')
-        self.update(start, destination, pickup)
+        self.update(start, destination, pickup, shuttle)
 
-    def update(self, start=None, destination=None, pickup=None):
+    def update(self, start=None, destination=None, pickup=None, shuttle=None):
         svg = '<svg viewBox="0 0 1000 1069" style="width:100%;height:auto;border-radius:6px">'
         svg += '<image href="/static/maps/campus_map.svg" width="1000" height="1069"/>'
 
@@ -39,6 +39,9 @@ class TripMap:
             svg += self.marker(b, 'Pickup', pickup, '#16a34a')
         if c:
             svg += self.marker(c, 'Destination', destination, '#dc2626')
+        if shuttle and (b or a):
+            x, y = b or a
+            svg += self.marker((x - 90, y + 90), shuttle, 'on the way', '#9333ea')
 
         self.map.set_content(svg + '</svg>')
 

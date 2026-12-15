@@ -89,6 +89,7 @@ class MyTripPage:
                     app.storage.user.get('trip_details', {}).get('current_location'),
                     reservation.get('destination'),
                     reservation.get('pickup_stop'),
+                    reservation.get('shuttle'),
                 )
 
     # Status Update --> Cancel Trip --> Cancel Dialog --> Confirm Cancellation pressed
