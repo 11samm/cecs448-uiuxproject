@@ -84,7 +84,12 @@ class MyTripPage:
             # - Show driver on map ???
             with ui.card().classes('w-full lg:flex-1 bg-gray-600 items-center'):
                 ui.label('Map').classes('text-xl text-white font-bold')
-                TripMap()
+                reservation = app.storage.user.get('reservation') or {}
+                TripMap(
+                    app.storage.user.get('trip_details', {}).get('current_location'),
+                    reservation.get('destination'),
+                    reservation.get('pickup_stop'),
+                )
 
     # Status Update --> Cancel Trip --> Cancel Dialog --> Confirm Cancellation pressed
     def reset_reservation(self): 
