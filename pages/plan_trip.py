@@ -109,8 +109,8 @@ class PlanTripPage:
                             label='Enter current location',
                             value=self.form.get('current_location', None),
                             with_input=True,
-                            on_change=lambda loc: 
-                                self.form.update({'current_location': loc.value})
+                            on_change=lambda loc:
+                                self.change_current_location(loc.value)
                         ) \
                         .props(f'outlined dense hide-dropdown-icon use-chips') \
                         .classes('w-full trip-field')
@@ -174,7 +174,7 @@ class PlanTripPage:
             with ui.card().classes('w-full lg:flex-1 bg-gray-600 items-center'):
                 ui.label('Map').classes('text-xl text-white font-bold')
 
-                TripMap()
+                self.trip_map = TripMap(self.form.get('current_location'), self.form.get('destination'))
 
         self.results = ui.column().classes('w-full gap-3')
 
@@ -220,9 +220,14 @@ class PlanTripPage:
                     on_click=lambda _, stop=stop: self.destination.set_value(stop)
                 )
 
+    def change_current_location(self, location: str | None) -> None:
+        self.form['current_location'] = location
+        self.trip_map.update(self.form.get('current_location'), self.form.get('destination'))
+
     def change_destination(self, location: str | None) -> None:
         # Update the stored destination even when cleared
         self.form['destination'] = location
+        self.trip_map.update(self.form.get('current_location'), self.form.get('destination'))
         if location is None:
             return
 
