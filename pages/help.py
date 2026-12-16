@@ -53,7 +53,7 @@ class HelpPage:
 
             # Support method selection
             self.support_method = ui.select(['Physical Support', 'Virtual Support'], value='Physical Support'
-            ).props('outlined').classes('w-72 bg-white rounded-md')
+            ).props('outlined').classes('w-72 bg-white rounded-md border-1')
 
             # Space between selections and confirm button
             ui.space().classes('h-20')

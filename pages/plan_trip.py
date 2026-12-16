@@ -213,10 +213,11 @@ class PlanTripPage:
                     on_click=lambda _, stop=stop: self.destination.set_value(stop)
                 )
 
-    def change_destination(self, location: str) -> None:
-        if location is None: return
-
+    def change_destination(self, location: str | None) -> None:
+        # Update the stored destination even when cleared
         self.form['destination'] = location
+        if location is None:
+            return
 
         if location not in app.storage.user['recent_places']:
             app.storage.user['recent_places'].insert(0, location)
@@ -232,11 +233,16 @@ class PlanTripPage:
         else:
             if date.fromisoformat(self.form['trip_date']) < date.today():
                 errors['trip_date'] = 'Trip date cannot be in the past.'
-        
+
         if not self.form.get('arrival_time'):
             errors['arrival_time'] = "Choose an arrival time"
-        else:
-            if self.form['arrival_time'] < datetime.now().time().isoformat():
+        elif self.form.get('trip_date'):
+            # Combine the selected date and arrival time
+            requested_arrival = datetime.fromisoformat(
+                f"{self.form['trip_date']}T{self.form['arrival_time']}"
+            )
+            # Check if the requested arrival is in the past
+            if requested_arrival < datetime.now():
                 errors['arrival_time'] = 'Arrival time cannot be in the past.'
         
         if not self.form.get('current_location'):
@@ -277,7 +283,7 @@ class PlanTripPage:
         errors = self.validate_form()
         if errors:
             self.show_errors(errors)
-            ui.notify('There are errors with your form', type='warning')
+            ui.notify('There are errors with your form', type='negative')
             return
 
         calculated_state, calculated_shuttle_options = \

@@ -51,8 +51,8 @@ class ConfirmTripDialogs:
             icon='warning',
             color='amber',
         )
-        ui.label('[Pickup Time]  ·  [Trip Length]  ·  [Pickup Spot]  ·  [Needs]').classes('text-sm text-gray-600')
         ui.label('Closest Alternative(s)').classes('font-semibold')
+        ui.label('[Pickup Time]  ·  [Trip Length]  ·  [Pickup Spot]  ·  [Needs]').classes('text-sm text-gray-600')
         for option in self.shuttle_options:
             self._ride_card(option)
         self._action_buttons('Select Ride', self.select_ride)
@@ -123,7 +123,7 @@ class ConfirmTripDialogs:
 
     def request_assistance(self):
         self.dialog.close()
-        ui.notify('Request assistance (implement later)')
+        ui.navigate.to('/help')
 
     def open(self):
         self.dialog.open()
