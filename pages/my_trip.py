@@ -189,6 +189,10 @@ class MyTripPage:
         )
 
     def check_grace_period(self) -> None:
+        def accept_cancellation():
+            dialog.close()
+            self.reset_reservation()
+
         # Called every second, updates the countdown and ends the trip if the grace period is over
         if self.grace_label is not None:
             self.update_grace_label()
@@ -196,9 +200,13 @@ class MyTripPage:
         if self.grace_time_left() <= timedelta(0):
             if self.grace_timer is not None:
                 self.grace_timer.cancel()
-            ui.notify('The grace period ended, so your trip was canceled.', type='warning')
+            with ui.dialog().props('persistent') as dialog, ui.card():
+                ui.label("The grace period ended, so your trip was canceled.")
+                ui.button("Close", on_click=accept_cancellation)
+            dialog.open()
+            # ui.notify('The grace period ended, so your trip was canceled.', type='warning')
             # Short delay so the message can be read before the page changes
-            ui.timer(3, self.reset_reservation, once=True)
+            # ui.timer(3, self.reset_reservation, once=True)
 
     def confirm_boarded(self) -> None:
         # User boarded in time, so the grace period no longer applies
