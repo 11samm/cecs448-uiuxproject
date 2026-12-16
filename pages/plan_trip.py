@@ -59,7 +59,7 @@ class PlanTripPage:
 
         with ui.row().classes('w-full items-stretch gap-4 flex-col lg:flex-row'):
             # Trip details form card
-            with ui.card().classes('w-full lg:w-5/12 bg-gray-300'):
+            with ui.card().classes('w-full lg:w-5/12 bg-gray-300 justify-between'):
                 ui.label('Trip Details').classes('text-xl font-bold')
 
                 # Trip date/Arrival Time
@@ -79,7 +79,7 @@ class PlanTripPage:
                             .bind_value(self.form, "arrival_time")
 
                 # Accessibility Needs
-                with ui.column().classes('flex-1 gap-1'):
+                with ui.column().classes('gap-1'):
                     self.accessibility_summary = ui.label(
                         'Accessibility Needs'
                     ).classes('text-xs font-bold')
@@ -165,14 +165,16 @@ class PlanTripPage:
 
                         self.places_chips()
 
-                ui.button(
-                    text='Find Rides',
-                    on_click=self.search_rides,
-                ).classes('w-full')
+                with ui.row(align_items='center').classes('w-full justify-center'):
+                    ui.button(
+                        text='Find Rides',
+                        on_click=self.search_rides,
+                    ).classes('rounded-lg')
 
             # Map card
-            with ui.card().classes('w-full lg:flex-1 bg-gray-600 items-center'):
-                ui.label('Map').classes('text-xl text-white font-bold')
+            with ui.card().classes('w-full lg:flex-1 bg-gray-600 items-center gap-0'):
+                ui.label('Map').classes('text-lg text-white font-bold')
+                ui.label('(Map interaction is out of scope for this project)').classes('text-xs text-white')
 
                 self.trip_map = TripMap(self.form.get('current_location'), self.form.get('destination'))
 

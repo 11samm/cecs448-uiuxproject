@@ -15,11 +15,13 @@ def _tab(label: str, route: str, is_current: bool):
         (route == '/my-trip' and not has_reservation):
         return ui.button(label) \
             .props('unelevated no-caps disable') \
-            .classes("px-4 rounded-full !bg-gray-400 !text-gray-600" + should_outline)
+            .classes("rounded-full !bg-gray-400 !text-gray-600 p-1.5 lg:pl-4 lg:pr-4 " \
+                     "text-[0.625rem] lg:text-sm" + should_outline)
 
     return ui.button(label, on_click=lambda: ui.navigate.to(route)) \
         .props('unelevated no-caps') \
-        .classes("px-4 rounded-full !bg-sky-300 !text-gray-900" + should_outline)
+        .classes("rounded-full !bg-sky-300 !text-gray-900 p-1.5 lg:pl-4 lg:pr-4 " \
+                 "text-[0.625rem] lg:text-sm" + should_outline)
 
 # Case that users tries to go to my trip without having already booked a trip
 # def no_reservation_dialog():
@@ -48,17 +50,17 @@ def create_header(page_name: str):
 
     username = app.storage.user.get('username')
 
-    with ui.header(elevated=True).classes('flex justify-around items-center px-16 py-4 text-gray-900 bg-violet-300'):
+    with ui.header(elevated=True).classes('flex justify-around items-center px-0 lg:px-16 py-2 lg:py-4 text-gray-900 bg-violet-300'):
         # App "logo"
-        with ui.row().classes('flex-1 justify-start items-center'):
-            ui.icon("departure_board", size="xl")
+        # with ui.row().classes('flex-1 justify-start items-center'):
+        ui.icon("departure_board").classes('flex-1 text-5xl lg:text-6xl')
 
         # App name and navigation/process hierarchy
         with ui.column().classes('shrink-0 items-center gap-2'):
-            ui.label('SoloTranspo').classes('text-5xl font-bold')
+            ui.label('SoloTranspo').classes('lg:text-5xl text-lg font-bold')
 
             # Main navigation
-            with ui.row().classes("items-center gap-4"):
+            with ui.row().classes("items-center gap-1 lg:gap-4"):
                 _tab('Plan Trip', '/plan-trip', is_current=on_plan_trip)
 
                 # Header now prohibits going to my trip page unless a reservation has been done
@@ -72,7 +74,7 @@ def create_header(page_name: str):
 
 
         # Help/Logout
-        with ui.row().classes('flex-1 justify-end items-center gap-2'):
+        with ui.row().classes('flex-1 justify-center items-center gap-1 lg:gap-4'):
             # I do not believe there is a reason that help button should disappear, keeping in case...
             # Help or Return Home button
             # if page_name == "PlanTripPage":
@@ -81,15 +83,20 @@ def create_header(page_name: str):
             #     ui.button('Return', on_click=lambda: ui.navigate.back()).classes("px-4 rounded-full")
 
             # ui.button('Help', on_click=lambda: ui.navigate.to('/help')).classes("px-4 rounded-full")
+            
             on_help_page = page_name == 'HelpPage'
-            _tab('Help', '/help', on_help_page)
 
             if username:
                 # User icon/name and Log Out button
-                with ui.card().classes("!bg-slate-500"):
-                    with ui.row().classes("items-center font-bold"):
-                        ui.icon("account_circle", size="md")
-                        ui.label(username)
-                ui.button('Log Out', on_click=logout).classes("px-4 rounded-full")
+                    # with ui.row().classes("items-center font-bold"):
+                ui.icon("account_circle").classes("text-xl lg:text-3xl")
+                ui.label(username).classes("text-xs lg:text-base")
+                with ui.row().classes("items-center gap-1"):
+                    _tab('Help', '/help', on_help_page)
+                    ui.button('Log Out', on_click=logout) \
+                        .classes("rounded-full !bg-sky-300 !text-gray-900 text-[0.625rem] lg:text-sm "
+                                 + "p-1.5 lg:pl-4 lg:pr-4 text-nowrap") \
+                        .props('unelevated no-caps')
             else:
                 ui.label("Not logged in")
+                ui.navigate.to('/')
