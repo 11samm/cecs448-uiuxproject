@@ -37,6 +37,17 @@ class MyTripPage:
 
 
     def create_content(self):
+        ui.add_css("""
+        .q-stepper__content {
+            display: none !important; 
+        }
+        .q-stepper__header  {
+            max-width: 100%;
+            padding: 0 !important;
+            margin: 0 !important;
+            display: contents !important;
+        }
+        """)
         res = self.reservation
 
         # The trip may have finished while the user was away from this page
@@ -53,12 +64,12 @@ class MyTripPage:
                     # Cannot get stepper to show numbers inside of stepper circle
                     with ui.row().classes('w-full justify-center'):
                         # We're going to have to move the stepper whenever we hit the next step (self.stepper.set_value('<step name>'))
-                        with ui.stepper().props('flat').classes('w-full !bg-transparent') as self.stepper:
-                            ui.step('Pickup').props('active-icon=" " active-color="green"')
-                            ui.step('Boarding')
-                            ui.step('En Route')
-                            ui.step('Complete')
-
+                        with ui.stepper().props('flat').classes('flex-row flex-wrap !bg-transparent') as self.stepper:
+                            ui.step('Pickup').props('active-icon=" " active-color="green"').classes('flex-1')
+                            ui.step('Boarding').props('active-icon=" " active-color="green"').classes('flex-1')
+                            ui.step('En Route').props('active-icon=" " active-color="green"').classes('flex-1')
+                            ui.step('Complete').props('active-icon=" " active-color="green"').classes('flex-1')
+                    
                     # Everything below the stepper changes with the step the user is on
                     self.content = ui.column().classes('w-full')
                     with self.content:
@@ -350,4 +361,5 @@ class MyTripPage:
     # Status Update --> Cancel Trip --> Cancel Dialog --> Confirm Cancellation pressed
     def reset_reservation(self):
         app.storage.user['reservation'] = None
+        app.storage.user['trip_details'] = None
         ui.navigate.to('/plan-trip')
