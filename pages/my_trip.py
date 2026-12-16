@@ -23,7 +23,8 @@ class MyTripPage:
 
     def __init__(self)-> None:
         create_header(self.__class__.__name__)
-        self.reservation = app.storage.user.get('reservation')
+        self.reservation = app.storage.user.get('reservation', {})
+        if self.reservation == {}: raise Exception("Reservation empty")
 
         # Remember when My Trip was first opened for this reservation, so leaving and returning doesn't restart the ETA
         self.reservation.setdefault('eta_start', datetime.now().isoformat())
@@ -53,7 +54,7 @@ class MyTripPage:
                     with ui.row().classes('w-full justify-center'):
                         # We're going to have to move the stepper whenever we hit the next step (self.stepper.set_value('<step name>'))
                         with ui.stepper().props('flat').classes('w-full !bg-transparent') as self.stepper:
-                            ui.step('Pickup')
+                            ui.step('Pickup').props('active-icon=" " active-color="green"')
                             ui.step('Boarding')
                             ui.step('En Route')
                             ui.step('Complete')
@@ -171,6 +172,7 @@ class MyTripPage:
 
     def update_grace_label(self) -> None:
         seconds = max(0, int(self.grace_time_left().total_seconds()))
+        assert self.grace_label is not None
         self.grace_label.set_text(
             f"You have {seconds // 60}:{seconds % 60:02d} left to board before your trip is canceled."
         )
@@ -181,7 +183,8 @@ class MyTripPage:
             self.update_grace_label()
 
         if self.grace_time_left() <= timedelta(0):
-            self.grace_timer.cancel()
+            if self.grace_timer is not None:
+                self.grace_timer.cancel()
             ui.notify('The grace period ended, so your trip was canceled.', type='warning')
             # Short delay so the message can be read before the page changes
             ui.timer(3, self.reset_reservation, once=True)
@@ -209,6 +212,7 @@ class MyTripPage:
         # Remember that the trip finished, so leaving and returning stays on this screen
         self.reservation['completed'] = True
 
+        assert self.eta_timer is not None
         self.eta_timer.cancel() # No ETA once the trip is complete
         self.stepper.set_value('Complete')
 
@@ -220,6 +224,7 @@ class MyTripPage:
         # Remember that boarding started, so leaving and returning stays on this screen
         self.reservation['boarding_started'] = True
 
+        assert self.eta_timer is not None
         self.eta_timer.cancel() # No ETA on the boarding screen
         self.stepper.set_value('Boarding')
 

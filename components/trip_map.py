@@ -30,7 +30,7 @@ ROADS = [
     [(811, 555), (810, 388), (729, 386), (728, 410), (723, 414), (633, 413)],
 ]
 
-GRAPH = {}
+GRAPH : dict[tuple[float, float], list[tuple[float, float]]]= {}
 for road in ROADS:
     points = [road[0]]
     for p, q in zip(road, road[1:]):
@@ -57,11 +57,14 @@ class TripMap:
         svg = '<svg viewBox="0 0 1000 1069" style="width:100%;height:auto;border-radius:6px">'
         svg += '<image href="/static/maps/campus_map.svg" width="1000" height="1069"/>'
 
-        a, b, c = ON_ROAD.get(start), ON_ROAD.get(pickup), ON_ROAD.get(destination)
+        a, b, c = ON_ROAD.get(start) if start else None, \
+                  ON_ROAD.get(pickup) if pickup else None, \
+                  ON_ROAD.get(destination) if destination else None
         if a and b and a != b:
             svg += self.line(self.route(a, b), dashed=True)
-        if (b or a) and c:
-            svg += self.line(self.route(b or a, c))
+        x = b or a
+        if x and c:
+            svg += self.line(self.route(x, c))
 
         for p in set(ON_ROAD.values()):
             svg += self.stop(*p)
@@ -69,15 +72,15 @@ class TripMap:
             svg += self.pin(*c, RED)
         if a:
             svg += self.pin(*a, BLUE)
-        if shuttle and (b or a):
-            p = b or a
+        if shuttle and x:
+            p = x
             for _ in range(3):
                 p = GRAPH[p][0]
             svg += self.shuttle(*p)
 
         self.map.set_content(svg + '</svg>')
 
-    def route(self, source, target):
+    def route(self, source : tuple[float, float], target : tuple[float, float]):
         previous, queue = {}, [(0, source, None)]
         while queue:
             d, p, before = heapq.heappop(queue)
@@ -101,7 +104,7 @@ class TripMap:
         return (f'<polyline points="{path}" fill="none" stroke="{BLUE}" stroke-width="10" '
                 f'stroke-linecap="round" stroke-linejoin="round" {dash}/>')
 
-    def pin(self, x, y, color, s=1):
+    def pin(self, x, y, color, s=1.0):
         return (f'<g transform="translate({x},{y}) scale({s})">'
                 f'<path d="M0 0 C-8 -14 -20 -26 -20 -40 A20 20 0 1 1 20 -40 C20 -26 8 -14 0 0Z" '
                 f'fill="{color}" stroke="white" stroke-width="4"/>'
@@ -114,7 +117,7 @@ class TripMap:
                 f'<rect x="-5" y="-5" width="10" height="4" fill="white"/>'
                 f'<circle cx="-4" cy="7" r="2" fill="{BLUE}"/><circle cx="4" cy="7" r="2" fill="{BLUE}"/></g>')
 
-    def shuttle(self, x, y, s=1):
+    def shuttle(self, x, y, s=1.0):
         return (f'<g transform="translate({x},{y}) scale({s})">'
                 f'<rect x="-36" y="-20" width="72" height="36" rx="8" fill="white" stroke="#1e3a8a" stroke-width="3"/>'
                 f'<rect x="-30" y="-14" width="44" height="12" rx="2" fill="#60a5fa"/>'
