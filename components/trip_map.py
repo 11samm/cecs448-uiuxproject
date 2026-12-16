@@ -49,8 +49,9 @@ RED = '#e53935'
 class TripMap:
     def __init__(self, start=None, destination=None, pickup=None, shuttle=None):
         with ui.row().classes('w-full justify-center items-center'):
-            self.map = ui.html(sanitize=False).classes('flex-1 min-w-[250px] max-w-[520px]')
-            ui.html(f'<svg viewBox="0 0 290 175">{self.legend()}</svg>', sanitize=False).classes('w-[160px]')
+            with ui.element('div').classes('w-full max-w-[520px] relative'):
+                self.map = ui.html(sanitize=False).classes('flex-1 min-w-[250px] max-w-[520px]')
+                ui.html(f'<svg viewBox="0 0 290 175">{self.legend()}</svg>', sanitize=False).classes('w-[160px] absolute bottom-0 left-0')
         self.update(start, destination, pickup, shuttle)
 
     def update(self, start=None, destination=None, pickup=None, shuttle=None):
