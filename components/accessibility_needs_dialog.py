@@ -86,7 +86,6 @@ class AccessibilityNeedsDialog:
         self.dialog.open()
 
     def remove_need(self, need):
-        print(need)
         self.selected.remove(need)
 
     # Clear selections and update checkboxes

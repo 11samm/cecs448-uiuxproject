@@ -24,7 +24,14 @@ class MyTripPage:
     def __init__(self)-> None:
         create_header(self.__class__.__name__)
         self.reservation = app.storage.user.get('reservation', {})
-        if self.reservation == {}: raise Exception("Reservation empty")
+        if self.reservation == {}: 
+            def return_to_previous_page(): 
+                return_dialog.close()
+                ui.navigate.back()
+            with ui.dialog().props('persistent') as return_dialog, ui.card():
+                ui.label("The grace period ended, so your trip was canceled.")
+                ui.button("Close", on_click=return_to_previous_page)
+            return_dialog.open()
 
         # Remember when My Trip was first opened for this reservation, so leaving and returning doesn't restart the ETA
         self.reservation.setdefault('eta_start', datetime.now().isoformat())
@@ -96,15 +103,12 @@ class MyTripPage:
                     #     ui.label('Awaiting Automatic Status Update...').classes('font-bold')
                     #     ui.label('[XX seconds remaining]').classes('text-sm text-gray-600')
 
-            with ui.card().classes('w-full lg:flex-1 bg-gray-600 items-center'):
-                ui.label('Map').classes('text-xl text-white font-bold')
-                reservation = app.storage.user.get('reservation') or {}
-                TripMap(
-                    app.storage.user.get('trip_details', {}).get('current_location'),
-                    reservation.get('destination'),
-                    reservation.get('pickup_stop'),
-                    reservation.get('shuttle'),
-                )
+            TripMap(
+                app.storage.user.get('trip_details', {}).get('current_location'),
+                res.get('destination'),
+                res.get('pickup_stop'),
+                res.get('shuttle'),
+            )
 
     def pickup_datetime(self) -> datetime:
         # When the shuttle reaches the pickup stop, as a datetime
@@ -147,9 +151,15 @@ class MyTripPage:
         if minutes == 0 and self.arrived_dialog is None:
             self.show_arrived()
 
+    def _total_grace_minutes(self):
+        total = GRACE_MINUTES
+        print(self.reservation)
+        if "Extra boarding time" in self.reservation['needs']: total += 10
+        return total
+
     def show_arrived(self) -> None:
         res = self.reservation
-        available_until = self.pickup_datetime() + timedelta(minutes=GRACE_MINUTES)
+        available_until = self.pickup_datetime() + timedelta(minutes=self._total_grace_minutes())
 
         # Created inside left_card, since the ETA row it was triggered from is removed when boarding starts
         with self.left_card:
@@ -172,7 +182,7 @@ class MyTripPage:
         return datetime.fromisoformat(self.reservation['grace_start'])
 
     def grace_time_left(self) -> timedelta:
-        return timedelta(minutes=GRACE_MINUTES) - (datetime.now() - self.grace_start_time())
+        return timedelta(minutes=self._total_grace_minutes()) - (datetime.now() - self.grace_start_time())
 
     def start_grace_timer(self) -> None:
         self.grace_start_time() # Makes sure the start time is saved
@@ -190,7 +200,7 @@ class MyTripPage:
 
     def check_grace_period(self) -> None:
         def accept_cancellation():
-            dialog.close()
+            cancellation_dialog.close()
             self.reset_reservation()
 
         # Called every second, updates the countdown and ends the trip if the grace period is over
@@ -200,10 +210,10 @@ class MyTripPage:
         if self.grace_time_left() <= timedelta(0):
             if self.grace_timer is not None:
                 self.grace_timer.cancel()
-            with ui.dialog().props('persistent') as dialog, ui.card():
+            with ui.dialog().props('persistent') as cancellation_dialog, ui.card():
                 ui.label("The grace period ended, so your trip was canceled.")
                 ui.button("Close", on_click=accept_cancellation)
-            dialog.open()
+            cancellation_dialog.open()
             # ui.notify('The grace period ended, so your trip was canceled.', type='warning')
             # Short delay so the message can be read before the page changes
             # ui.timer(3, self.reset_reservation, once=True)
@@ -288,13 +298,14 @@ class MyTripPage:
                 ('Pickup Time', res['pickup_time']),
             ]
 
-            for label, value in [
+            rows = [
                 # Hardcode, not provided route name
                 ('Route', ROUTE_NAME),
                 *where_and_when,
-                # Hardcoded never captured, but I would imagine that this would only be shown in the cases where user selects this as need.
-                ('Wheelchair Space', '2'),
-            ]:
+            ]
+            # Hardcoded never captured, but I would imagine that this would only be shown in the cases where user selects this as need.
+            rows = rows + [('Wheelchair Space', '2')] if 'Wheelchair' in self.reservation['needs'] else rows
+            for label, value in rows:
                 with ui.row().classes('w-full justify-between'):
                     ui.label(label).classes('font-bold')
                     ui.label(value).classes('text-gray-600')
@@ -338,12 +349,16 @@ class MyTripPage:
         # Boarding readiness (ramp, securement, and when the shuttle arrived)
         with ui.card().classes('w-full bg-white rounded-lg gap-1').props('flat'):
             ui.label('Boarding Readiness').classes('text-lg font-bold')
-            for label, value in [
-                # Hardcoded, none of this is captured in the reservation
-                ('Ramp', RAMP_STATUS),
-                ('Securement', SECUREMENT_INFO),
+            rows = []
+            if ("Wheelchair" in self.reservation['needs']):
+                rows += [
+                    ('Ramp', RAMP_STATUS),
+                    ('Securement', SECUREMENT_INFO),
+                ]
+            rows += [
                 ('Arrival Time', f"Arrived at {res['pickup_time']}"),
-            ]:
+            ]
+            for label, value in rows:
                 with ui.row().classes('w-full justify-between'):
                     ui.label(label).classes('font-bold')
                     ui.label(value).classes('text-gray-600')
