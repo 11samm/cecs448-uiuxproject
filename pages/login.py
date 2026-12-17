@@ -24,9 +24,6 @@ class LoginPage:
         app.storage.user['recent_places'] = []
         ui.navigate.to('/')
 
-    def __create_account(self) -> None:
-        ui.notify('Account created')
-
     def __create_content(self) -> None:
         ui.add_css(login_page_style)
 
@@ -52,7 +49,7 @@ class LoginPage:
 
                 ui.button('Log In', on_click=self.__log_in).classes('login-button text-3xl shadow-lg/30')
                 ui.label("(The functionality of account creation is out of scope for this assignment)")
-                ui.button('Create Account', on_click=self.__create_account).classes('create-button !bg-slate-500 shadow-lg/30')
+                ui.button('Create Account').classes('create-button !bg-slate-500 shadow-lg/30').disable()
 
             with ui.card(align_items="center").classes('login-card'):
                 ui.label('No account? Click here to enter as a guest!').classes('text-center text-gray-500')

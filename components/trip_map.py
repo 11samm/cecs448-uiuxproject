@@ -48,15 +48,21 @@ RED = '#e53935'
 
 class TripMap:
     def __init__(self, start=None, destination=None, pickup=None, shuttle=None):
-        with ui.row().classes('w-full justify-center items-center'):
-            with ui.element('div').classes('w-full max-w-[520px] relative'):
-                self.map = ui.html(sanitize=False).classes('flex-1 min-w-[250px] max-w-[520px]')
-                ui.html(f'<svg viewBox="0 0 290 175">{self.legend()}</svg>', sanitize=False).classes('w-[160px] absolute bottom-0 left-0')
+        with ui.card().classes('w-full lg:flex-1 bg-gray-600 items-center gap-0'):
+            ui.label('Map').classes('text-lg text-white font-bold').props('id=map-label')
+            ui.label('(Map interaction is out of scope for this project)').classes('text-xs text-white')
+            ui.label('(Shuttle tracking is out of scope for this project)').classes('text-xs text-white')
+
+
+            with ui.row().classes('w-full justify-center items-center'):
+                with ui.element('div').classes('w-full max-w-[520px] relative'):
+                    self.map = ui.html(sanitize=False).classes('flex-1 min-w-[250px] max-w-[520px]')
+                    ui.html(f'<svg viewBox="0 0 290 175">{self.legend()}</svg>', sanitize=False).classes('w-[160px] absolute bottom-0 left-0')
         self.update(start, destination, pickup, shuttle)
 
     def update(self, start=None, destination=None, pickup=None, shuttle=None):
-        svg = '<svg viewBox="0 0 1000 1069" style="width:100%;height:auto;border-radius:6px">'
-        svg += '<image href="/static/maps/campus_map.svg" width="1000" height="1069"/>'
+        svg = '<svg aria-labelledby="map-label" viewBox="0 0 1000 1069" style="width:100%;height:auto;border-radius:6px">'
+        svg += '<image alt="Legend indicating map features" aria-label="Legend" href="/static/maps/campus_map.svg" width="1000" height="1069"/>'
 
         a, b, c = ON_ROAD.get(start) if start else None, \
                   ON_ROAD.get(pickup) if pickup else None, \

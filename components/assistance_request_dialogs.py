@@ -89,6 +89,7 @@ class AssistanceRequestDialogs:
                                     
                 # Confirm button
                 with ui.row().classes('w-full justify-end'):
+                    ui.button('Close', on_click=lambda: dialog.close).props('outline')
                     ui.button('Confirm',on_click=lambda: self._submit_fallback(
                             dialog, issue, support
                         )
@@ -146,7 +147,7 @@ class AssistanceRequestDialogs:
         # Confirm the selected issue
     def _confirm_support_method(self):
         if self.support_options.value is None:
-            ui.notify('Please select an issue', type='warning')
+            ui.notify('Please select a support method', type='warning')
             return
         self.on_select_support_method(self.support_options.value)
         self.support_dialog.close()
@@ -187,6 +188,9 @@ class AssistanceRequestDialogs:
                     ui.label(status).classes('font-bold')
                     ui.label(message)
                     ui.label(eta)
+
+                ui.label("(The functionality of fallback options is out of scope for this assignment)")
+
 
                 # Close button
                 with ui.row().classes('w-full justify-end'):

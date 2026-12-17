@@ -34,13 +34,14 @@ SHUTTLE_ROUTES = [
             "Service animal"
         ]
     },
-    {
+    { # Use for 'Alternative' case
         "title": "Shuttle 27C",
         "pickup_spot": "Engineering 1",
         "destination": "Library",
-        "trip_time": 8,
-        "wait_time": 5,
+        "trip_time": 18, #15,
+        "wait_time": 8, #2,
         "accessibility": [
+            "Wheelchair",
             "Mobility aid",
             "Service animal"
         ]
@@ -52,7 +53,6 @@ SHUTTLE_ROUTES = [
         "trip_time": 10,
         "wait_time": 8,
         "accessibility": [
-            "Wheelchair",
             "Mobility aid",
             "Extra boarding time",
             "Service animal"

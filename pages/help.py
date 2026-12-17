@@ -2,7 +2,6 @@ from nicegui import app, ui
 from styles import help_page_style
 from components.header import create_header
 from components.assistance_request_dialogs import AssistanceRequestDialogs
-import random
 
 class HelpPage:
     def __init__(self) -> None:
@@ -21,6 +20,8 @@ class HelpPage:
         self.selected_method = method
         self.method_button.set_text(method)
 
+    def _is_agent_available(self):
+        return not app.storage.user.get("is_guest", False)
     # Submit the assistance request
     def _confirm_request(self):
         # Make sure an issue has been selected
@@ -32,7 +33,7 @@ class HelpPage:
             ui.notify('Please select a support method', type='warning')
             return
         # Simulate agent availability
-        agent_available = random.choice([True, False])
+        agent_available = self._is_agent_available() # random.choice([True, False])
         # Agent is available
         if agent_available:
             self.dialogs.show_agent_connected(self.selected_issue,self.selected_method)
@@ -47,25 +48,24 @@ class HelpPage:
         with ui.card().classes('w-[95%] self-center items-center rounded-lg p-8 gap-4 mt-4 bg-gray-300'):
             # Page title
             ui.label('Request Assistance').classes(
-                'text-3xl font-bold'
+                'text-3xl font-bold flex-1'
             )
 
             # Page description
             ui.label(
                 'Specify your problem and request virtual or physical support'
-            ).classes('text-lg text-gray-600 text-center')
+            ).classes('text-lg text-gray-600 text-center flex-1')
 
             # Issue selection
             self.issue_button = ui.button('Select Issue',on_click=self.dialogs.open_issue_dialog
             ).props('outline no-caps icon-right=expand_more align=between color=grey-7'
-            ).classes('w-72 h-14 bg-white rounded-md text-black font-normal').style('color: #212121 !important;')
+            ).classes('w-full h-fit bg-white rounded-md text-black font-normal flex-1').style('color: #212121 !important;')
 
             # Support method selection
             self.method_button = ui.button('Select Support Method',on_click=self.dialogs.open_support_dialog
             ).props('outline no-caps icon-right=expand_more align=between color=grey-7'
-            ).classes('w-72 h-14 bg-white rounded-md text-black font-normal').style('color: #212121 !important;')
+            ).classes('w-full h-fit bg-white rounded-md text-black font-normal flex-1').style('color: #212121 !important;')
 
-            # Space between selections and confirm button
-            ui.space()
             # Confirm assistance request
-            ui.button('Confirm Request', on_click=self._confirm_request ).classes('w-full text-xl rounded-lg')
+            ui.button('Confirm Request', on_click=self._confirm_request ) \
+            .classes('w-full text-md md:text-xl rounded-lg flex-1')

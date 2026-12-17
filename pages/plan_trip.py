@@ -65,14 +65,14 @@ class PlanTripPage:
                 # Trip date/Arrival Time
                 with ui.row().classes('w-full'):
                     with ui.column().classes('flex-1 gap-1'):
-                        ui.label('Trip Date').classes('text-xs font-bold')
+                        ui.label('Trip Date').classes('text-sm font-bold')
                         self.trip_date = ui.input(placeholder='Enter trip date') \
                             .props(f'outlined dense type=date') \
                             .classes('w-full trip-field') \
                             .bind_value(self.form, "trip_date")
 
                     with ui.column().classes('flex-1 gap-1'):
-                        ui.label('Arrive By').classes('text-xs font-bold')
+                        ui.label('Arrive By').classes('text-sm font-bold')
                         self.arrival_time = ui.input(placeholder='Enter arrival time') \
                             .props(f'outlined dense type=time') \
                             .classes('w-full trip-field') \
@@ -82,7 +82,7 @@ class PlanTripPage:
                 with ui.column().classes('gap-1'):
                     self.accessibility_summary = ui.label(
                         'Accessibility Needs'
-                    ).classes('text-xs font-bold')
+                    ).classes('text-sm font-bold')
 
                     self.accessibility_dialog = AccessibilityNeedsDialog(
                         on_done=self.update_accessibility_summary
@@ -94,12 +94,13 @@ class PlanTripPage:
                             on_click=self.accessibility_dialog.open
                         ).props('outline rounded').classes("!bg-white")
 
-                    self.update_accessibility_summary(self.form['accessibility_needs'])
+                    self.accessibility_dialog.selected = set(self.form['accessibility_needs'])
+                    self.update_accessibility_summary(self.accessibility_dialog.selected)
 
                 ui.label("(Use My Location simulates a location feature and always returns 'The Outpost Grill')")
                 # Current Location
                 with ui.column().classes('w-full gap-1'):
-                    ui.label('Current Location').classes('text-xs font-bold')
+                    ui.label('Current Location').classes('text-sm font-bold')
 
                     with ui.row() \
                     .classes('w-full gap-2 pr-1 flex-nowrap trip-field items-center') \
@@ -135,7 +136,7 @@ class PlanTripPage:
                 with ui.card().classes('w-full gap-3 bg-gray-400'):
                     # Field
                     with ui.column().classes('w-full gap-1'):
-                        ui.label('Destination').classes('text-xs font-bold')
+                        ui.label('Destination').classes('text-sm font-bold')
 
                         with ui.row() \
                         .classes('w-full gap-2 pr-1 flex-nowrap trip-field items-center') \
@@ -161,7 +162,7 @@ class PlanTripPage:
                             .classes('rounded-full whitespace-nowrap !bg-white')
 
                     with ui.column().classes('w-full gap-1'):
-                        ui.label('Recent Destinations').classes('text-xs font-bold')
+                        ui.label('Recent Destinations').classes('text-sm font-bold')
 
                         self.places_chips()
 
@@ -172,11 +173,7 @@ class PlanTripPage:
                     ).classes('rounded-lg')
 
             # Map card
-            with ui.card().classes('w-full lg:flex-1 bg-gray-600 items-center gap-0'):
-                ui.label('Map').classes('text-lg text-white font-bold')
-                ui.label('(Map interaction is out of scope for this project)').classes('text-xs text-white')
-
-                self.trip_map = TripMap(self.form.get('current_location'), self.form.get('destination'))
+            self.trip_map = TripMap(self.form.get('current_location'), self.form.get('destination'))
 
         self.results = ui.column().classes('w-full gap-3')
 
@@ -321,8 +318,6 @@ class PlanTripPage:
         app.storage.user['reservation'] = asdict(
             self.reservation
         )
-
-        print(app.storage.user['reservation'])
 
         self.ride_reserved_dialog = RideReservedDialog(
             reservation=self.reservation
