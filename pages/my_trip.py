@@ -5,9 +5,15 @@ from nicegui import ui, app
 from components.header import create_header
 from components.trip_map import TripMap
 from components.trip_status_dialogs import ShuttleArrivedDialog
+from components.status_update_dialogs import StatusUpdateDialog, CancelTripDialog, AlternativeRidesDialog
+from models.ride import Ride
 
-from simulation.my_trip import DEMO_SPEED, MIN_ETA_MINUTES, GRACE_MINUTES, STATUS_EVENT_SECONDS
+from simulation.my_trip import (
+    DEMO_SPEED, MIN_ETA_MINUTES, GRACE_MINUTES,
+    STATUS_EVENT_MINUTES, DELAY_MINUTES, STATUS_EVENT_PICKUP, STATUS_EVENT_DESTINATION,
+)
 from mock.my_trip import ROUTE_NAME, BOARDING_INFO, RAMP_STATUS, SECUREMENT_INFO
+from mock.shuttle_options import SHUTTLE_ROUTES
 
 class MyTripPage:
 
@@ -28,6 +34,7 @@ class MyTripPage:
         self.page_opened = datetime.fromisoformat(self.reservation['eta_start'])
 
         self.arrived_dialog = None # Set once the arrival dialog has been shown on this page
+        self.status_dialog = None # Set once the status update (delay) dialog has been shown on this page
         self.grace_timer = None # Set once the grace period starts running on this page
         self.grace_label = None # Set once the boarding screen is built
         self.create_content()
@@ -108,14 +115,21 @@ class MyTripPage:
             "%Y-%m-%d %I:%M %p"
         )
 
+    def eta_elapsed(self) -> timedelta:
+        # Simulated time the ETA has been running, it stops counting while the ETA is paused
+        res = self.reservation
+        end = datetime.fromisoformat(res['eta_paused_since']) if res.get('eta_paused_since') else datetime.now()
+        real_elapsed = end - self.page_opened - timedelta(seconds=res.get('eta_paused_total', 0))
+        return real_elapsed * DEMO_SPEED # Real time multiplied by DEMO_SPEED
+
     def minutes_until_pickup(self) -> int:
         # Minutes between the simulated time and the shuttle reaching the pickup stop (never below 0)
-        # Real time since the page opened, multiplied by DEMO_SPEED
-        elapsed = (datetime.now() - self.page_opened) * DEMO_SPEED
-        simulated_now = self.page_opened + elapsed
+        simulated_now = self.page_opened + self.eta_elapsed()
 
         # The real pickup time may already be close or past, so never start below MIN_ETA_MINUTES
-        pickup = max(self.pickup_datetime(), self.page_opened + timedelta(minutes=MIN_ETA_MINUTES))
+        # (plus the minutes added by a delay, which also moved the reservation's pickup time)
+        delay = timedelta(minutes=self.reservation.get('eta_extra_minutes', 0))
+        pickup = max(self.pickup_datetime(), self.page_opened + timedelta(minutes=MIN_ETA_MINUTES) + delay)
         return max(0, math.ceil((pickup - simulated_now).total_seconds() / 60))
 
     def minutes_until_destination(self) -> int:
@@ -137,9 +151,177 @@ class MyTripPage:
         minutes = self.minutes_until_pickup()
         self.eta_label.set_text(f"ETA: {minutes} min")
 
+        # Delay case, interrupts the trip (and pauses the ETA) until the user chooses what to do
+        if self.status_event_due() and self.status_dialog is None:
+            self.show_status_update()
+            return
+
         # Shuttle has arrived, show the dialog once per visit (until the user presses OK and boarding starts)
         if minutes == 0 and self.arrived_dialog is None:
             self.show_arrived()
+
+    def status_event_due(self) -> bool:
+        # The delay only happens on one trip, once, a few simulated minutes into the ETA
+        res = self.reservation
+        return (
+            res['pickup_stop'] == STATUS_EVENT_PICKUP
+            and res['destination'] == STATUS_EVENT_DESTINATION
+            and not res.get('status_event_done')
+            and self.eta_elapsed() >= timedelta(minutes=STATUS_EVENT_MINUTES)
+        )
+
+    def alternative_routes(self) -> list[dict]:
+        # Other shuttles on the same trip that support the user's needs, empty if there are none
+        res = self.reservation
+        return [
+            route for route in SHUTTLE_ROUTES
+            if route['title'] != res['shuttle']
+            and route['pickup_spot'] == res['pickup_stop']
+            and route['destination'] == res['destination']
+            and all(need in route['accessibility'] for need in res.get('needs', []))
+        ]
+
+    def show_status_update(self) -> None:
+        res = self.reservation
+
+        # Pause the ETA, this is saved so it stays paused if the user leaves (for example to the Help page)
+        res.setdefault('eta_paused_since', datetime.now().isoformat())
+
+        new_eta = self.pickup_datetime() + timedelta(minutes=DELAY_MINUTES)
+
+        alternatives = self.alternative_routes()
+        alternative_lines = None
+        if alternatives:
+            alternative = alternatives[0]
+            alternative_lines = [
+                f"{alternative['title']} · {ROUTE_NAME}",
+                f"Arrives in {MIN_ETA_MINUTES} min", # The ETA restarts from the minimum after switching
+            ]
+            if 'Wheelchair' in res.get('needs', []):
+                alternative_lines.append('Wheelchair space available')
+
+        # Created inside left_card, since the content it was triggered from is replaced when the user picks an option
+        with self.left_card:
+            self.status_dialog = StatusUpdateDialog(
+                new_eta=new_eta.strftime('%I:%M %p'),
+                alternative=alternative_lines,
+                on_keep_waiting=self.keep_waiting,
+                on_switch=self.switch_shuttle,
+                on_assistance=self.request_assistance,
+                on_cancel=self.cancel_trip,
+            )
+        self.status_dialog.open()
+
+    def keep_waiting(self) -> None:
+        res = self.reservation
+
+        # Resume the ETA, without counting the time it was paused
+        if res.get('eta_paused_since'):
+            paused = datetime.now() - datetime.fromisoformat(res['eta_paused_since'])
+            res['eta_paused_total'] = res.get('eta_paused_total', 0) + paused.total_seconds()
+            res.pop('eta_paused_since')
+
+        # The delay never happens again for this reservation, and the shuttle is now later
+        res['status_event_done'] = True
+        res['eta_extra_minutes'] = res.get('eta_extra_minutes', 0) + DELAY_MINUTES
+        self.delay_reservation_times(DELAY_MINUTES)
+
+        self.rebuild_pickup()
+
+    def rebuild_pickup(self) -> None:
+        # Rebuild the Pickup screen so new shuttle details and times show
+        if self.eta_timer is not None:
+            self.eta_timer.cancel()
+        self.content.clear()
+        with self.content:
+            self.build_pickup()
+
+    def delay_reservation_times(self, minutes: int) -> None:
+        # Move the pickup and arrival times later, keeping the formats they are stored in
+        res = self.reservation
+        arrival = datetime.strptime(f"{res['trip_date']} {res['arrival_time']}", "%Y-%m-%d %I:%M %p")
+        pickup = self.pickup_datetime()
+        res['pickup_time'] = (pickup + timedelta(minutes=minutes)).strftime('%I:%M %p')
+        res['arrival_time'] = (arrival + timedelta(minutes=minutes)).strftime('%I:%M %p').lstrip('0')
+
+    def request_assistance(self) -> None:
+        # The ETA stays paused, so the user has to resolve this when they come back
+        ui.navigate.to('/help')
+
+    def ride_for(self, route: dict) -> Ride:
+        # The new shuttle replaces the current one, so swap the current shuttle's wait time for the new shuttle's
+        current = next((r for r in SHUTTLE_ROUTES if r['title'] == self.reservation['shuttle']), route)
+        pickup = self.pickup_datetime() - timedelta(minutes=current['wait_time']) + timedelta(minutes=route['wait_time'])
+        return Ride(
+            title=route['title'],
+            pickup_time=pickup.strftime('%I:%M %p'),
+            trip_time=f"{route['trip_time']} minutes",
+            pickup_spot=route['pickup_spot'],
+            accommodations=', '.join(route['accessibility']),
+        )
+
+    def ride_arrival(self, ride: Ride) -> datetime:
+        # When the ride reaches the destination (pickup time plus the length of the trip)
+        pickup = datetime.strptime(f"{self.reservation['trip_date']} {ride.pickup_time}", "%Y-%m-%d %I:%M %p")
+        return pickup + timedelta(minutes=int(ride.trip_time.split()[0]))
+
+    def switch_shuttle(self) -> None:
+        res = self.reservation
+
+        options = []
+        for route in self.alternative_routes():
+            ride = self.ride_for(route)
+            arrival = self.ride_arrival(ride).strftime('%I:%M %p').lstrip('0')
+            options.append({
+                'ride': ride,
+                'lines': [
+                    f"{ride.title} · {ROUTE_NAME}",
+                    f"{ride.pickup_time} → {arrival}",
+                    ride.pickup_spot,
+                    ride.accommodations,
+                ],
+            })
+
+        needs = ', '.join(res.get('needs', [])) or 'No needs'
+
+        # Created inside left_card, since it is opened from a dialog that lives there
+        with self.left_card:
+            self.alternatives_dialog = AlternativeRidesDialog(
+                summary=f"{res['pickup_stop']} → {res['destination']} · {needs}",
+                options=options,
+                on_select=self.select_alternative,
+                on_back=self.status_dialog.open,
+            )
+        self.alternatives_dialog.open()
+
+    def select_alternative(self, ride: Ride) -> None:
+        res = self.reservation
+
+        # The trip details now match the new shuttle (the pickup stop stays the same)
+        res['shuttle'] = ride.title
+        res['pickup_time'] = ride.pickup_time
+        res['arrival_time'] = self.ride_arrival(ride).strftime('%I:%M %p').lstrip('0')
+        res['accommodations'] = ride.accommodations
+
+        # The delay is resolved, so restart the ETA (back to MIN_ETA_MINUTES) and never interrupt again
+        res['status_event_done'] = True
+        res['eta_start'] = datetime.now().isoformat()
+        self.page_opened = datetime.fromisoformat(res['eta_start'])
+        for key in ('eta_paused_since', 'eta_paused_total', 'eta_extra_minutes'):
+            res.pop(key, None)
+
+        self.rebuild_pickup()
+        ui.notify(f'Switched to {ride.title}.')
+
+    def cancel_trip(self) -> None:
+        # Ask the user to confirm, and let them go back to the other options if they change their mind
+        # Created inside left_card, since it is opened from a dialog that lives there
+        with self.left_card:
+            self.cancel_dialog = CancelTripDialog(
+                on_yes=self.reset_reservation, # Clears the trip and goes back to Plan Trip
+                on_no=self.status_dialog.open,
+            )
+        self.cancel_dialog.open()
 
     def _total_grace_minutes(self):
         total = GRACE_MINUTES
