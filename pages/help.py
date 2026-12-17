@@ -2,6 +2,7 @@ from nicegui import app, ui
 from styles import help_page_style
 from components.header import create_header
 from components.assistance_request_dialogs import AssistanceRequestDialogs
+from simulation.help import ASSISTANCE_AVAILABILITY
 
 class HelpPage:
     def __init__(self) -> None:
@@ -20,8 +21,6 @@ class HelpPage:
         self.selected_method = method
         self.method_button.set_text(method)
 
-    def _is_agent_available(self):
-        return not app.storage.user.get("is_guest", False)
     # Submit the assistance request
     def _confirm_request(self):
         # Make sure an issue has been selected
@@ -33,7 +32,9 @@ class HelpPage:
             ui.notify('Please select a support method', type='warning')
             return
         # Simulate agent availability
-        agent_available = self._is_agent_available() # random.choice([True, False])
+        agent_available = ASSISTANCE_AVAILABILITY.get(
+            self.selected_method, False
+        ) # random.choice([True, False])
         # Agent is available
         if agent_available:
             self.dialogs.show_agent_connected(self.selected_issue,self.selected_method)
@@ -59,12 +60,12 @@ class HelpPage:
             # Issue selection
             self.issue_button = ui.button('Select Issue',on_click=self.dialogs.open_issue_dialog
             ).props('outline no-caps icon-right=expand_more align=between color=grey-7'
-            ).classes('w-full h-fit bg-white rounded-md text-black font-normal flex-1').style('color: #212121 !important;')
+            ).classes('w-full max-w-72 h-fit bg-white rounded-md text-black font-normal flex-1').style('color: #212121 !important;')
 
             # Support method selection
             self.method_button = ui.button('Select Support Method',on_click=self.dialogs.open_support_dialog
             ).props('outline no-caps icon-right=expand_more align=between color=grey-7'
-            ).classes('w-full h-fit bg-white rounded-md text-black font-normal flex-1').style('color: #212121 !important;')
+            ).classes('w-full max-w-72 h-fit bg-white rounded-md text-black font-normal flex-1').style('color: #212121 !important;')
 
             # Confirm assistance request
             ui.button('Confirm Request', on_click=self._confirm_request ) \

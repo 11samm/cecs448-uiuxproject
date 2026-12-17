@@ -42,3 +42,11 @@
 5. Run the application using `python main.py`
 
 6. Open the app at http://localhost:8080, if not automatically opened in the browser
+
+## Mock Data and Simulated Responses
+
+Mock data is imported as needed when UI state relies on data that would normally be queried or populated over time. Relevant files can be found in the mock/ directory.
+
+Simulated responses/exceptions are configured using imported control variables. Relevant files can be found in the simulation/ directory.
+
+For example, location data (for locations and destinations for trip selection) is stored in /mock/location_data.py. Status event update configuration is stored in /simulation/my_trip.py.

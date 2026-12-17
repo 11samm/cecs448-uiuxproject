@@ -6,10 +6,8 @@ from components.header import create_header
 from components.trip_map import TripMap
 from components.trip_status_dialogs import ShuttleArrivedDialog
 
-from simulation.mytrip_simulation import (
-    DEMO_SPEED, MIN_ETA_MINUTES, ROUTE_NAME, GRACE_MINUTES, 
-    BOARDING_INFO, RAMP_STATUS, SECUREMENT_INFO, STATUS_EVENT_SECONDS, DELAY_MINUTES
-)
+from simulation.my_trip import DEMO_SPEED, MIN_ETA_MINUTES, GRACE_MINUTES, STATUS_EVENT_SECONDS
+from mock.my_trip import ROUTE_NAME, BOARDING_INFO, RAMP_STATUS, SECUREMENT_INFO
 
 class MyTripPage:
 
