@@ -27,9 +27,9 @@ class ConfirmTripDialogs:
             with ui.card().classes('w-full max-w-xl rounded-xl bg-white p-5'):
                 ui.label(titles[self.state]).classes('text-lg font-bold')
 
-                if self.state == 'available':
+                if self.state == State.AVAILABLE.value:
                     self._build_available_dialog()
-                elif self.state == 'alternative':
+                elif self.state == State.ALTERNATIVE.value:
                     self._build_alternative_dialog()
                 else:
                     self._build_none_dialog()

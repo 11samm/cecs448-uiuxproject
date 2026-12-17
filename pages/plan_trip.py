@@ -10,35 +10,9 @@ from components.trip_map import TripMap
 from models.ride import Ride
 from models.reservation import Reservation
 from datetime import date, datetime
+from mock.location_data import LOCATIONS, DESTINATIONS
 
 class PlanTripPage:
-    LOCATIONS = [
-        'Brotman Hall', 
-        'Engineering 1', 
-        'Engineering 2', 
-        'Engineering 3', 
-        'Engineering 4', 
-        'Hillside Commons', 
-        'Hillside Dining Hall', 
-        'Hillside Village', 
-        'Kinesiology', 
-        'Liberal Arts 1', 
-        'Library', 
-        'Psychology', 
-        'The Outpost Grill',
-        'Vivian Engineering Center'
-    ]
-
-    DESTINATIONS = [
-        'Academic Services', 
-        'Engineering 3', 
-        'Hillside Commons', 
-        'Hillside Dining Hall', 
-        'Hillside Village',
-        'Library', 
-        'Psychology', 
-        'Vivian Engineering Center'
-    ]
 
     def __init__(self) -> None:
         if not app.storage.user.get('trip_details'):
@@ -106,7 +80,7 @@ class PlanTripPage:
                     .classes('w-full gap-2 pr-1 flex-nowrap trip-field items-center') \
                     .style('border: 1px solid rgba(0, 0, 0, 0.24);'):
                         self.current_location = ui.select(
-                            options=self.LOCATIONS,
+                            options=LOCATIONS,
                             label='Enter current location',
                             value=self.form.get('current_location', None),
                             with_input=True,
@@ -142,7 +116,7 @@ class PlanTripPage:
                         .classes('w-full gap-2 pr-1 flex-nowrap trip-field items-center') \
                         .style('border: 1px solid rgba(0, 0, 0, 0.24);'):
                             self.destination = ui.select(
-                                options=self.DESTINATIONS,
+                                options=DESTINATIONS,
                                 label='Search for destination',
                                 value=self.form.get('destination', None),
                                 with_input=True,
