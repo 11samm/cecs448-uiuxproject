@@ -37,6 +37,7 @@ SHUTTLE_ROUTES = [
             "Service animal"
         ]
     },
+    # Delayed after placing reservation case.
     {
         "title": "Shuttle 16A",
         "pickup_spot": "Brotman Hall",
@@ -44,6 +45,21 @@ SHUTTLE_ROUTES = [
         "trip_time": 10,
         "wait_time": 8,
         "accessibility": [
+            "Wheelchair",
+            "Mobility aid",
+            "Extra boarding time",
+            "Service animal"
+        ]
+    },
+    # Alternative for the delayed case (Switch to Another Shuttle)
+    {
+        "title": "Shuttle 22B",
+        "pickup_spot": "Brotman Hall",
+        "destination": "Hillside Commons",
+        "trip_time": 12,
+        "wait_time": 5,
+        "accessibility": [
+            "Wheelchair",
             "Mobility aid",
             "Extra boarding time",
             "Service animal"
