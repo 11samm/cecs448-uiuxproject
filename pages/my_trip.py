@@ -1,23 +1,13 @@
 import math
 from datetime import datetime, timedelta
-from cProfile import label
 
-from dataclasses import asdict
 from nicegui import ui, app
 from components.header import create_header
 from components.trip_map import TripMap
 from components.trip_status_dialogs import ShuttleArrivedDialog
 
-# 1 second * DEMO_SPEED = time speed, so with 60 it means 1 second = 1 min
-DEMO_SPEED = 60
-MIN_ETA_MINUTES = 15 # min eta for demo purposes
-
-# Hardcoded for now, none of these are captured in the reservation
-ROUTE_NAME = 'Campus Dr'
-GRACE_MINUTES = 5 # How long the shuttle waits at the pickup stop (real time, DEMO_SPEED does not apply)
-BOARDING_INFO = 'Ramp deployed · Wheelchair space available'
-RAMP_STATUS = 'Ramp deployed'
-SECUREMENT_INFO = 'Staff will secure your wheelchair'
+from simulation.my_trip import DEMO_SPEED, MIN_ETA_MINUTES, GRACE_MINUTES, STATUS_EVENT_SECONDS
+from mock.my_trip import ROUTE_NAME, BOARDING_INFO, RAMP_STATUS, SECUREMENT_INFO
 
 class MyTripPage:
 

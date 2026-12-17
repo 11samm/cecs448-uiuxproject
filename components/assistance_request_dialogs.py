@@ -1,4 +1,7 @@
 from nicegui import ui
+
+from mock.help_options import ISSUES, SUPPORT_METHODS, FALLBACK_OPTIONS
+
 class AssistanceRequestDialogs:
     def __init__(self, on_select_issue, on_select_support_method):
         self.on_select_issue = on_select_issue
@@ -16,11 +19,7 @@ class AssistanceRequestDialogs:
                 ui.label('Select fallback option').classes('text-sm text-gray-600')
 
                 # Available fallback options
-                self.fallback_options = ui.radio([
-                    'Campus accessible van',
-                    'Rideshare',
-                    'Find nearest stops'
-                ]).classes('w-full')
+                self.fallback_options = ui.radio(FALLBACK_OPTIONS).classes('w-full')
 
                 # Dialog buttons
                 with ui.row().classes('w-full justify-end'):
@@ -105,10 +104,7 @@ class AssistanceRequestDialogs:
                 ui.label('Select impacting issue').classes( 'text-sm text-gray-600')
 
                 # Available issues
-                self.issue_options = ui.radio([
-                    'Lengthy delay',
-                    'Shuttle unavailability',
-                    'Other']).classes('w-full')
+                self.issue_options = ui.radio(ISSUES).classes('w-full')
 
                 # Dialog buttons
                 with ui.row().classes('w-full justify-end'):
@@ -123,9 +119,7 @@ class AssistanceRequestDialogs:
                 ui.label('Select desired method of support').classes( 'text-sm text-gray-600')
 
                 # Available issues
-                self.support_options = ui.radio([
-                    'Physical Support',
-                    'Virtual Support']).classes('w-full')
+                self.support_options = ui.radio(SUPPORT_METHODS).classes('w-full')
 
                 # Dialog buttons
                 with ui.row().classes('w-full justify-end'):
