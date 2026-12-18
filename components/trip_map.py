@@ -4,14 +4,14 @@ from mock.map_data import *
 
 class TripMap:
     def __init__(self, start=None, destination=None, pickup=None, shuttle=None):
-        with ui.card().classes('w-full lg:flex-1 bg-gray-600 items-center gap-0'):
-            ui.label('Map').classes('text-lg text-white font-bold').props('id=map-label')
-            ui.label('(Map interaction is out of scope for this project)').classes('text-xs text-white')
-            ui.label('(Shuttle tracking is out of scope for this project)').classes('text-xs text-white')
+        with ui.card().classes('solo-panel solo-map w-full lg:flex-1 bg-gray-600 items-center gap-0'):
+            ui.label('Map').classes('solo-section-title font-bold').props('id=map-label')
+            ui.label('(Map interaction is out of scope for this project)').classes('solo-map-note text-xs')
+            ui.label('(Shuttle tracking is out of scope for this project)').classes('solo-map-note text-xs')
 
 
             with ui.row().classes('w-full justify-center items-center'):
-                with ui.element('div').classes('w-full max-w-[520px] relative'):
+                with ui.element('div').classes('solo-map-frame w-full max-w-[520px] relative'):
                     self.map = ui.html(sanitize=False).classes('flex-1 min-w-[250px] max-w-[520px]')
                     ui.html(f'<svg viewBox="0 0 290 175">{self.legend()}</svg>', sanitize=False).classes('w-[160px] absolute bottom-0 left-0')
         self.update(start, destination, pickup, shuttle)
