@@ -4,20 +4,14 @@ from mock.map_data import *
 
 class TripMap:
     def __init__(self, start=None, destination=None, pickup=None, shuttle=None):
-        with ui.card().classes('solo-panel solo-map w-full lg:flex-1 bg-gray-600 items-center gap-0'):
-            ui.label('Map').classes('solo-section-title font-bold').props('id=map-label')
-            ui.label('(Map interaction is out of scope for this project)').classes('solo-map-note text-xs')
-            ui.label('(Shuttle tracking is out of scope for this project)').classes('solo-map-note text-xs')
-
-
-            with ui.row().classes('w-full justify-center items-center'):
-                with ui.element('div').classes('solo-map-frame w-full max-w-[520px] relative'):
-                    self.map = ui.html(sanitize=False).classes('flex-1 min-w-[250px] max-w-[520px]')
-                    ui.html(f'<svg viewBox="0 0 290 175">{self.legend()}</svg>', sanitize=False).classes('w-[160px] absolute bottom-0 left-0')
+        with ui.element('div').classes('w-full lg:flex-1 max-w-[640px] h-fit mx-auto relative rounded-xl overflow-hidden') \
+                .style('border: 1px solid var(--solo-border); box-shadow: 0 2px 6px rgba(20, 36, 72, .05)'):
+            self.map = ui.html(sanitize=False).classes('w-full')
+            ui.html(f'<svg viewBox="0 0 290 175">{self.legend()}</svg>', sanitize=False).classes('w-[160px] absolute bottom-0 left-0')
         self.update(start, destination, pickup, shuttle)
 
     def update(self, start=None, destination=None, pickup=None, shuttle=None):
-        svg = '<svg aria-labelledby="map-label" viewBox="0 0 1000 1069" style="width:100%;height:auto;border-radius:6px">'
+        svg = '<svg aria-label="Campus map" viewBox="0 0 1000 1069" style="width:100%;height:auto;display:block">'
         svg += '<image alt="Legend indicating map features" aria-label="Legend" href="/static/maps/campus_map.svg" width="1000" height="1069"/>'
 
         a, b, c = ON_ROAD.get(start) if start else None, \
@@ -30,7 +24,7 @@ class TripMap:
             svg += self.line(self.route(x, c))
 
         for p in set(ON_ROAD.values()):
-            svg += self.stop(*p)
+            svg += self.stop(*p, 1.6 if p in (a, b, c) else 1.0)
         if c:
             svg += self.pin(*c, RED)
         if a:
@@ -73,8 +67,8 @@ class TripMap:
                 f'fill="{color}" stroke="white" stroke-width="4"/>'
                 f'<circle cy="-40" r="8" fill="white"/></g>')
 
-    def stop(self, x, y):
-        return (f'<g transform="translate({x},{y})">'
+    def stop(self, x, y, s=1.0):
+        return (f'<g transform="translate({x},{y}) scale({s})">'
                 f'<circle r="13" fill="white" stroke="{BLUE}" stroke-width="3"/>'
                 f'<rect x="-7" y="-7" width="14" height="12" rx="3" fill="{BLUE}"/>'
                 f'<rect x="-5" y="-5" width="10" height="4" fill="white"/>'

@@ -164,13 +164,6 @@ body .q-btn.solo-primary {
 body .q-btn.solo-primary.solo-wide {
     width: 100%;
 }
-.solo-map .solo-map-note {
-    color: #48566e !important;
-    line-height: 1.4;
-}
-.solo-map .solo-map-frame {
-    margin-top: 10px;
-}
 .solo-login-heading {
     background: #e5ddfc !important;
     border: 1px solid #c4b3ed !important;
