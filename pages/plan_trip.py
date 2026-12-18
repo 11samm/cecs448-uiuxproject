@@ -78,7 +78,7 @@ class PlanTripPage:
 
                     with ui.row() \
                     .classes('solo-location-field w-full gap-2 pr-1 flex-nowrap trip-field items-center') \
-                    .style('border: 1px solid rgba(0, 0, 0, 0.24);'):
+                    .style('border: 1px solid var(--solo-border);'):
                         self.current_location = ui.select(
                             options=LOCATIONS,
                             label='Enter current location',
@@ -114,7 +114,7 @@ class PlanTripPage:
 
                         with ui.row() \
                         .classes('solo-location-field w-full gap-2 pr-1 flex-nowrap trip-field items-center') \
-                        .style('border: 1px solid rgba(0, 0, 0, 0.24);'):
+                        .style('border: 1px solid var(--solo-border);'):
                             self.destination = ui.select(
                                 options=DESTINATIONS,
                                 label='Search for destination',

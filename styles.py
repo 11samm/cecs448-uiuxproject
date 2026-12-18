@@ -74,7 +74,7 @@ global_style += '''
     --q-primary: #1649c6 !important;
     --solo-ink: #142448;
     --solo-blue: #1649c6;
-    --solo-border: #d5dce8;
+    --solo-border: #7887a5;
 }
 body {
     --q-primary: #1649c6 !important;
@@ -121,7 +121,7 @@ body .solo-header .q-btn.solo-nav.disabled:not(.solo-current) {
     color: var(--solo-ink);
 }
 .q-card.solo-subpanel {
-    background: #f4f6fb !important;
+    background: #e3e8f2 !important;
     border: 1px solid var(--solo-border);
     box-shadow: none;
 }
@@ -132,25 +132,37 @@ body .solo-header .q-btn.solo-nav.disabled:not(.solo-current) {
     color: var(--solo-ink);
 }
 .solo-note {
-    color: #48566e;
-    font-size: .875rem;
+    color: var(--solo-ink);
+    font-size: .95rem;
     line-height: 1.45;
-}
-.solo-panel .trip-field {
-    box-shadow: none;
-    border-radius: 8px;
 }
 .solo-panel .q-field--outlined .q-field__control {
     border-radius: 8px;
+}
+.solo-panel .q-field--outlined .q-field__control:before {
+    border-color: var(--solo-border);
 }
 .solo-panel .q-field__control {
     min-height: 44px;
 }
 .solo-panel .q-chip--outline { color: #1649c6 !important; }
+.solo-panel .text-sm,
+.solo-panel .q-field__native,
+.solo-panel .q-field__input {
+    font-size: 1rem;
+}
 .solo-panel .solo-field-action {
-    color: var(--solo-blue) !important;
-    min-height: 36px;
-    border-radius: 8px !important;
+    min-height: 34px;
+    padding: 0 12px;
+}
+.solo-panel .solo-location-field {
+    padding-right: 6px;
+}
+.solo-panel .text-xs {
+    font-size: .875rem;
+}
+.solo-panel .text-gray-600 {
+    color: var(--solo-ink);
 }
 body .q-btn.solo-primary {
     background-color: #1649c6 !important;
