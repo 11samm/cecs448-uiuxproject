@@ -3,16 +3,32 @@ from nicegui import ui
 from mock.map_data import *
 
 class TripMap:
-    def __init__(self, start=None, destination=None, pickup=None, shuttle=None):
+    def __init__(self, start=None, destination=None, pickup=None, shuttle=None, on_click=None):
+        self.on_click = on_click
+        if on_click:
+            ui.on('stop', self.click)
         with ui.element('div').classes('w-full lg:flex-1 max-w-[640px] h-fit mx-auto relative rounded-xl overflow-hidden') \
                 .style('border: 1px solid var(--solo-border); box-shadow: 0 2px 6px rgba(20, 36, 72, .05)'):
             self.map = ui.html(sanitize=False).classes('w-full')
             ui.html(f'<svg viewBox="0 0 290 175">{self.legend()}</svg>', sanitize=False).classes('w-[160px] absolute bottom-0 left-0')
+            self.bubble = ui.card().classes('absolute w-max p-3 gap-2 rounded-lg shadow-lg').style('border: 1px solid var(--solo-border)')
         self.update(start, destination, pickup, shuttle)
 
+    def click(self, e):
+        names = [n for n, q in ON_ROAD.items() if e.args and q == tuple(e.args)]
+        self.bubble.set_visibility(bool(names))
+        if names:
+            x, y = e.args
+            self.bubble.clear()
+            self.bubble.style(f'left: {x / 10}%; top: {y / 10.69}%; transform: translate({0 if x < 500 else -100}%, calc(-100% - 16px))')
+            with self.bubble:
+                self.on_click(names)
+
     def update(self, start=None, destination=None, pickup=None, shuttle=None):
+        self.bubble.set_visibility(False)
+        click = 'onclick="emitEvent(\'stop\', [])"' if self.on_click else ''
         svg = '<svg aria-label="Campus map" viewBox="0 0 1000 1069" style="width:100%;height:auto;display:block">'
-        svg += '<image alt="Legend indicating map features" aria-label="Legend" href="/static/maps/campus_map.svg" width="1000" height="1069"/>'
+        svg += f'<image alt="Legend indicating map features" aria-label="Legend" href="/static/maps/campus_map.svg" width="1000" height="1069" {click}/>'
 
         a, b, c = ON_ROAD.get(start) if start else None, \
                   ON_ROAD.get(pickup) if pickup else None, \
@@ -24,7 +40,7 @@ class TripMap:
             svg += self.line(self.route(x, c))
 
         for p in set(ON_ROAD.values()):
-            svg += self.stop(*p, 1.6 if p in (a, b, c) else 1.0)
+            svg += self.stop(*p, 1.6 if p in (a, b, c) else 1.0, self.on_click)
         if c:
             svg += self.pin(*c, RED)
         if a:
@@ -62,13 +78,14 @@ class TripMap:
                 f'stroke-linecap="round" stroke-linejoin="round" {dash}/>')
 
     def pin(self, x, y, color, s=1.0):
-        return (f'<g transform="translate({x},{y}) scale({s})">'
+        return (f'<g transform="translate({x},{y}) scale({s})" style="pointer-events:none">'
                 f'<path d="M0 0 C-8 -14 -20 -26 -20 -40 A20 20 0 1 1 20 -40 C20 -26 8 -14 0 0Z" '
                 f'fill="{color}" stroke="white" stroke-width="4"/>'
                 f'<circle cy="-40" r="8" fill="white"/></g>')
 
-    def stop(self, x, y, s=1.0):
-        return (f'<g transform="translate({x},{y}) scale({s})">'
+    def stop(self, x, y, s=1.0, clickable=False):
+        click = f'onclick="emitEvent(\'stop\', [{x}, {y}])" style="cursor:pointer"' if clickable else ''
+        return (f'<g transform="translate({x},{y}) scale({s})" {click}>'
                 f'<circle r="13" fill="white" stroke="{BLUE}" stroke-width="3"/>'
                 f'<rect x="-7" y="-7" width="14" height="12" rx="3" fill="{BLUE}"/>'
                 f'<rect x="-5" y="-5" width="10" height="4" fill="white"/>'
