@@ -195,6 +195,7 @@ body .q-btn.solo-primary.solo-wide {
 }
 @media (max-width: 767px) {
     .q-card.solo-panel { padding: 14px; }
+    .trip-map .map-icon { scale: 1.6; }
     body .solo-header .q-btn.solo-nav { min-height: 36px; }
     .solo-panel .solo-location-field {
         flex-wrap: wrap !important;

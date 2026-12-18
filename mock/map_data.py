@@ -38,5 +38,12 @@ for road in ROADS:
 
 ON_ROAD = {name: min(GRAPH, key=lambda q: math.dist(p, q)) for name, p in STOPS.items()}
 
+GROUPS = [
+    ['Engineering 1', 'Engineering 3', 'Engineering 4'],
+    ['Engineering 2', 'Vivian Engineering Center', 'The Outpost Grill'],
+]
+ICONS = {ON_ROAD[g[1]]: g for g in GROUPS}
+ICONS.update({p: [n] for n, p in ON_ROAD.items() if not any(n in g for g in GROUPS)})
+
 BLUE = '#2f80ed'
 RED = '#e53935'

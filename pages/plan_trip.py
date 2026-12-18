@@ -193,14 +193,13 @@ class PlanTripPage:
                     on_click=lambda _, stop=stop: self.destination.set_value(stop)
                 )
 
-    def pick_stop(self, names: list[str]) -> None:
-        for name in names:
-            ui.label(name).classes('text-base font-bold')
-            with ui.row().classes('gap-2'):
-                if name in LOCATIONS:
-                    ui.button('Set current location', on_click=lambda _, name=name: self.current_location.set_value(name)).props('outline dense no-caps').classes('solo-field-action px-2')
-                if name in DESTINATIONS:
-                    ui.button('Set destination', on_click=lambda _, name=name: self.destination.set_value(name)).props('outline dense no-caps').classes('solo-field-action px-2')
+    def pick_stop(self, name: str) -> None:
+        ui.label(name).classes('text-base font-bold')
+        with ui.row().classes('gap-2 max-sm:flex-col'):
+            if name in LOCATIONS:
+                ui.button('Set current location', on_click=lambda: self.current_location.set_value(name)).props('outline dense no-caps').classes('solo-field-action px-2')
+            if name in DESTINATIONS:
+                ui.button('Set destination', on_click=lambda: self.destination.set_value(name)).props('outline dense no-caps').classes('solo-field-action px-2')
 
     def change_current_location(self, location: str | None) -> None:
         self.form['current_location'] = location
