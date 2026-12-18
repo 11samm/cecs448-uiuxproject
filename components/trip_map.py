@@ -9,8 +9,11 @@ class TripMap:
             ui.on('stop', self.click)
         with ui.element('div').classes('w-full lg:flex-1 max-w-[640px] h-fit mx-auto relative rounded-xl overflow-hidden') \
                 .style('border: 1px solid var(--solo-border); box-shadow: 0 2px 6px rgba(20, 36, 72, .05)'):
+            if on_click:
+                ui.label('Tap a shuttle stop to set your location or destination').classes('sm:hidden text-center font-medium py-2 px-3').style('border-bottom: 1px solid var(--solo-border)')
             self.map = ui.html(sanitize=False).classes('w-full trip-map')
-            ui.html(f'<svg viewBox="0 0 290 175">{self.legend()}</svg>', sanitize=False).classes('w-[100px] sm:w-[160px] absolute bottom-0 left-0')
+            ui.html(self.legend(), sanitize=False).classes('w-[100px] absolute bottom-0 left-0 sm:hidden')
+            ui.html(self.legend(bool(on_click)), sanitize=False).classes('w-[190px] absolute bottom-0 left-0 max-sm:hidden')
             self.bubble = ui.card().classes('absolute w-max p-3 gap-2 rounded-lg shadow-lg').style('border: 1px solid var(--solo-border)')
         self.update(start, destination, pickup, shuttle)
 
@@ -106,15 +109,18 @@ class TripMap:
                 f'<rect x="-36" y="4" width="72" height="5" fill="{BLUE}"/>'
                 f'<circle cx="-20" cy="17" r="7" fill="#333"/><circle cx="20" cy="17" r="7" fill="#333"/></g></g>')
 
-    def legend(self):
+    def legend(self, hint=False):
         rows = [
             (self.pin(30, 52, BLUE, 0.6), 'Your location'),
             (self.pin(30, 92, RED, 0.6), 'Destination'),
             (self.stop(30, 108), 'Shuttle stop'),
             (self.shuttle(30, 146, 0.5), 'Shuttle'),
         ]
-        svg = '<rect width="290" height="175" rx="10" fill="white" stroke="#ccc" stroke-width="2"/>'
+        h = 215 if hint else 175
+        svg = f'<svg viewBox="0 0 290 {h}"><rect width="290" height="{h}" rx="10" fill="white" stroke="#ccc" stroke-width="2"/>'
+        if hint:
+            svg += '<text x="20" y="196" font-family="Arial" font-size="20" font-style="italic" fill="#444">Click a stop to select it</text>'
         for i, (icon, text) in enumerate(rows):
             svg += icon + (f'<text x="70" y="{36 + i * 40}" font-family="Arial" '
                            f'font-size="24" fill="#111">{text}</text>')
-        return svg
+        return svg + '</svg>'
