@@ -1,7 +1,6 @@
 import math
 
 STOPS = {
-    'Academic Services': (587, 855),
     'Brotman Hall': (522, 479),
     'Engineering 1': (752, 462),
     'Engineering 2': (777, 444),
